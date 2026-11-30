@@ -1034,8 +1034,9 @@ $("toSend").onclick = async () => {
     compose(tc, "1x1", S.tpl, A, B, { grain: false, scale: .4 });
     const thumb = await toBlob(tc, "image/jpeg", .85);
     const rawBlob = (ph) => { const k = Math.min(1, 1800 / Math.max(ph.w, ph.h)), rc = document.createElement("canvas");
-      rc.width = Math.round(ph.w * k); rc.height = Math.round(ph.h * k); rc.getContext("2d").drawImage(ph.src, 0, 0, rc.width, rc.height);
-      return toBlob(rc, "image/jpeg", .88); };
+      rc.width = Math.round(ph.w * k); rc.height = Math.round(ph.h * k); const rx = rc.getContext("2d"); rx.drawImage(ph.src, 0, 0, rc.width, rc.height);
+      if (S.grain) grainPass(rx, rc.width, rc.height, 22, 17); // raw photo, BRUTE grain only
+      return toBlob(rc, "image/jpeg", .9); };
     const rawA = await rawBlob(S.avant), rawB = await rawBlob(S.apres);
     const sc = document.createElement("canvas");
     stories = { a: await toBlob(composeStory(sc, S.tpl, A, false, { grain: S.grain }), "image/jpeg", .92) };
