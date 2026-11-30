@@ -667,6 +667,20 @@ const sb = window.supabase && window.supabase.createClient
   ? window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "brute-auth" } })
   : null;
 const APP_URL = new URL("./", location.href).href;
+/* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
+const APP_VERSION = "202611301137";
+async function checkUpdate() {
+  try {
+    const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+    const { version } = await r.json();
+    const busy = ["client", "shoot", "compose", "send"].some(n => !$("s-" + n).hidden);
+    if (version && version !== APP_VERSION && !busy) {
+      location.replace(location.pathname + "?v=" + version);
+    }
+  } catch {}
+}
+checkUpdate();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 const publicUrl = (path) => `${SUPA_URL}/storage/v1/object/public/visuels/${path}`;
 
 /* ---------- navigation ---------- */
@@ -1000,7 +1014,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) sync
 /* ---------- step 5: send ---------- */
 let current = null;
 const digits = (t) => (t || "").replace(/[^\d+]/g, "");
-const linkFor = (rec) => `${APP_URL}v.html#${rec.owner}/${rec.key}`;
+const linkFor = (rec) => `${APP_URL}v.html?c=${rec.key.slice(0, 6)}#${rec.owner}/${rec.key}`;
 function defaultMsg(rec, withLink) {
   return withLink
     ? `Salut ${rec.prenom} ! Voici ton avant/après chez BRUTE (le visuel et tes photos brutes) : ${linkFor(rec)}\nMerci pour ta confiance, à très vite.\nBRUTE · coiffure masculine`
