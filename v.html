@@ -26,6 +26,10 @@ h1{font-weight:300;font-size:30px;letter-spacing:-.02em;margin:0;line-height:1.0
   background:linear-gradient(160deg,#F2803F 0%,#E73F12 55%,#D52A18 100%);box-shadow:0 8px 22px rgba(231,63,18,.28);text-decoration:none}
 p{margin:0;color:var(--soft);font-size:14px;max-width:34ch}
 .foot{font-size:12px;color:var(--soft)}
+.chips{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(11,6,5,.06);justify-content:center;max-width:100%}
+.chip{border:0;background:transparent;border-radius:999px;padding:9px 12px;white-space:nowrap;font:inherit;font-weight:500;font-size:14px;cursor:pointer;color:var(--soft)}
+.chip[aria-pressed="true"]{background:var(--black);color:var(--creme)}
+.ghost{background:rgba(255,252,248,.85);color:var(--black);box-shadow:0 0 0 1px rgba(11,6,5,.1) inset}
 </style>
 </head>
 <body>
@@ -33,31 +37,49 @@ p{margin:0;color:var(--soft);font-size:14px;max-width:34ch}
 <main>
   <img class="logo" src="img/logo-noir.webp" alt="BRUTE coiffure masculine">
   <h1>Ton avant/après</h1>
+  <div class="chips" id="chips" hidden>
+    <button class="chip" data-k="visuel" aria-pressed="true">Visuel</button>
+    <button class="chip" data-k="avant" aria-pressed="false">Photo avant</button>
+    <button class="chip" data-k="apres" aria-pressed="false">Photo après</button>
+  </div>
   <img class="pic" id="pic" alt="Avant/après chez BRUTE" hidden>
   <p id="msg">Chargement…</p>
   <button class="btn" id="save" hidden>Enregistrer l'image</button>
+  <button class="btn ghost" id="saveAll" hidden>Tout enregistrer (3 images)</button>
   <p class="foot">Tu peux aussi appuyer longuement sur l'image pour l'enregistrer.</p>
 </main>
 <script>
 (() => {
   const SUPA_URL = "https://biifxznervcpwtckqggu.supabase.co";
   const path = decodeURIComponent(location.hash.slice(1));
-  const msg = document.getElementById("msg"), pic = document.getElementById("pic"), save = document.getElementById("save");
+  const $ = (id) => document.getElementById(id);
+  const msg = $("msg"), pic = $("pic"), save = $("save"), saveAll = $("saveAll"), chips = $("chips");
   if (!/^[0-9a-f-]{36}\/[0-9a-f]{24}$/.test(path)) { msg.textContent = "Ce lien n'est pas valide."; return; }
-  const url = `${SUPA_URL}/storage/v1/object/public/visuels/${path}.jpg`;
-  let blob = null;
-  fetch(url).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => {
-    blob = b; pic.src = URL.createObjectURL(b); pic.hidden = false; save.hidden = false;
+  const base = `${SUPA_URL}/storage/v1/object/public/visuels/${path}`;
+  const items = { visuel: { url: base + ".jpg", name: "BRUTE-avant-apres.jpg" }, avant: { url: base + "-avant.jpg", name: "BRUTE-photo-avant.jpg" }, apres: { url: base + "-apres.jpg", name: "BRUTE-photo-apres.jpg" } };
+  const get = (it) => it.p || (it.p = fetch(it.url).then(r => r.ok ? r.blob() : null).catch(() => null).then(b => { it.blob = b; if (b) it.obj = URL.createObjectURL(b); return b; }));
+  let cur = "visuel";
+  async function showItem(k) {
+    cur = k; chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.k === k));
+    const b = await get(items[k]); if (cur !== k) return;
+    if (b) { pic.src = items[k].obj; pic.hidden = false; save.hidden = false; }
+  }
+  get(items.visuel).then(b => {
+    if (!b) { msg.textContent = "Ce visuel n'est plus disponible. Il a peut-être été supprimé."; return; }
     msg.textContent = "Merci pour ta confiance. À très vite chez BRUTE.";
-  }).catch(() => { msg.textContent = "Ce visuel n'est plus disponible. Il a peut-être été supprimé."; });
-  save.onclick = async () => {
-    if (!blob) return;
-    const f = new File([blob], "BRUTE-avant-apres.jpg", { type: "image/jpeg" });
-    try {
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; }
-    } catch (e) { if (e && e.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = pic.src; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
-  };
+    showItem("visuel");
+    Promise.all([get(items.avant), get(items.apres)]).then(([a, p]) => { if (a && p) { chips.hidden = false; saveAll.hidden = false; } });
+  });
+  chips.querySelectorAll(".chip").forEach(c => c.onclick = () => showItem(c.dataset.k));
+  async function share(list) {
+    const files = list.filter(it => it.blob).map(it => new File([it.blob], it.name, { type: "image/jpeg" }));
+    if (!files.length) return;
+    try { if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files }); return; } }
+    catch (e) { if (e && e.name === "AbortError") return; }
+    for (const it of list) { if (!it.obj) continue; const a = document.createElement("a"); a.href = it.obj; a.download = it.name; document.body.appendChild(a); a.click(); a.remove(); }
+  }
+  save.onclick = () => share([items[cur]]);
+  saveAll.onclick = () => share([items.visuel, items.avant, items.apres]);
 })();
 </script>
 </body>

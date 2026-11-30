@@ -147,6 +147,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* send */
 .sendgrid{display:flex;flex-direction:column;gap:12px}
+.storypair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.storypair img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;display:block;background:var(--black)}
 .opt{padding:16px;display:flex;flex-direction:column;gap:12px}
 .opt header{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .qrbox{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center}
@@ -329,6 +331,13 @@ a.btn{text-decoration:none}
         <button class="btn ghost" id="shareBtn">Partager l'image (WhatsApp, AirDrop…)</button>
         <p class="note" id="sendNote"></p>
         <span class="sent" id="shareMsg" hidden></span>
+      </div>
+      <div class="opt glass">
+        <header><h3>Pour ta story Instagram</h3></header>
+        <div class="storypair"><img id="storyA" alt="Story avant"><img id="storyB" alt="Story après"></div>
+        <p class="muted">Deux images au même cadrage : l'avant, puis l'après. Publie-les à la suite dans ta story, le tap fait la révélation.</p>
+        <button class="btn small dark" id="storyBtn">Enregistrer les 2 stories</button>
+        <span class="sent" id="storyMsg" hidden></span>
       </div>
       <div class="opt glass">
         <header><h3>Numéro</h3><span class="muted" id="smsTo" style="font-size:14px;user-select:all;-webkit-user-select:all"></span></header>
@@ -622,6 +631,30 @@ function compose(cv, fmt, tpl, A, B, opts = {}) {
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (opts.grain !== false) grainPass(ctx, cv.width, cv.height, 26, 9);
+  return cv;
+}
+// One 9:16 story per photo, same framing for both, so tapping from "avant" to "après" reveals the change.
+function composeStory(cv, tpl, P, after, opts = {}) {
+  const W = 1080, H = 1920, k = opts.scale || 1;
+  cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+  const ctx = cv.getContext("2d"); ctx.setTransform(k, 0, 0, k, 0, 0);
+  if (tpl === "minimal") {
+    ctx.fillStyle = "#F5F1EB"; ctx.fillRect(0, 0, W, H);
+    const m = 96, rc = [m, m + 40, W - 2 * m, H - 2 * m - 300];
+    cover(ctx, P, ...rc);
+    ctx.font = '300 36px Mono, "Helvetica Neue", Arial, sans-serif'; ctx.fillStyle = C.black; ctx.textBaseline = "alphabetic";
+    ctx.fillText(after ? "après" : "avant", rc[0], rc[1] + rc[3] + 62);
+    logo(ctx, IMG.logoNoir, W / 2, H - 180, 250);
+  } else {
+    cover(ctx, P, 0, 0, W, H, .40);
+    const g = ctx.createLinearGradient(0, H * .62, 0, H);
+    g.addColorStop(0, "rgba(231,63,18,0)"); g.addColorStop(.6, "rgba(231,63,18,.5)"); g.addColorStop(1, "rgba(231,63,18,.92)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    tag(ctx, after ? "APRÈS" : "AVANT", 64, 150, after ? C.papaye : C.black, C.creme, 52);
+    logo(ctx, IMG.logoCreme, W / 2, H - 120 - 560 / 3.726, 560);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (opts.grain !== false) grainPass(ctx, cv.width, cv.height, 26, after ? 11 : 10);
   return cv;
 }
 
@@ -925,6 +958,13 @@ async function upload(rec) {
   if (r.error) throw r.error;
   r = await sb.storage.from("visuels").upload(base + "-mini.jpg", rec.thumb, { contentType: "image/jpeg", upsert: true });
   if (r.error) throw r.error;
+  // raw photos (no BRUTE frame), so the client can choose them on his page
+  for (const [suffix, blob] of [["-avant.jpg", rec.rawA], ["-apres.jpg", rec.rawB]]) {
+    if (!blob) continue;
+    r = await sb.storage.from("visuels").upload(base + suffix, blob, { contentType: "image/jpeg", upsert: true });
+    if (r.error) throw r.error;
+  }
+  if (r.error) throw r.error;
   r = await sb.from("transformations").upsert({
     id: rec.uuid, coiffeur_id: S.uid, coiffeur_name: rec.coiffeur,
     client_prenom: rec.prenom, client_tel: rec.tel || null, client_mail: rec.mail || null,
@@ -957,7 +997,7 @@ const digits = (t) => (t || "").replace(/[^\d+]/g, "");
 const linkFor = (rec) => `${APP_URL}v.html#${rec.owner}/${rec.key}`;
 function defaultMsg(rec, withLink) {
   return withLink
-    ? `Salut ${rec.prenom} ! Voici ton avant/après chez BRUTE : ${linkFor(rec)}\nMerci pour ta confiance, à très vite.\nBRUTE · coiffure masculine`
+    ? `Salut ${rec.prenom} ! Voici ton avant/après chez BRUTE (le visuel et tes photos brutes) : ${linkFor(rec)}\nMerci pour ta confiance, à très vite.\nBRUTE · coiffure masculine`
     : `Salut ${rec.prenom} ! Voici ton avant/après chez BRUTE. Merci pour ta confiance, à très vite.\nBRUTE · coiffure masculine`;
 }
 function refreshLinks() {
@@ -987,9 +1027,16 @@ $("toSend").onclick = async () => {
     const tc = document.createElement("canvas");
     compose(tc, "1x1", S.tpl, A, B, { grain: false, scale: .4 });
     const thumb = await toBlob(tc, "image/jpeg", .85);
+    const rawBlob = (ph) => { const k = Math.min(1, 1800 / Math.max(ph.w, ph.h)), rc = document.createElement("canvas");
+      rc.width = Math.round(ph.w * k); rc.height = Math.round(ph.h * k); rc.getContext("2d").drawImage(ph.src, 0, 0, rc.width, rc.height);
+      return toBlob(rc, "image/jpeg", .88); };
+    const rawA = await rawBlob(S.avant), rawB = await rawBlob(S.apres);
+    const sc = document.createElement("canvas");
+    stories = { a: await toBlob(composeStory(sc, S.tpl, A, false, { grain: S.grain }), "image/jpeg", .92) };
+    stories.b = await toBlob(composeStory(sc, S.tpl, B, true, { grain: S.grain }), "image/jpeg", .92);
     const prev = current && current.id === S.recId ? current : null;
     current = { v: 2, id: S.recId, uuid: prev ? prev.uuid : uuid(), key: prev ? prev.key : rnd(12), owner: S.uid,
-      ...S.client, coiffeur: S.me, date: prev ? prev.date : Date.now(), fmt: S.fmt, tpl: S.tpl, png, jpg, thumb };
+      ...S.client, coiffeur: S.me, date: prev ? prev.date : Date.now(), fmt: S.fmt, tpl: S.tpl, png, jpg, thumb, rawA, rawB };
     urls.delete(current.id);
     await DB.put(current);
     btn.textContent = "Sauvegarde…";
@@ -998,11 +1045,12 @@ $("toSend").onclick = async () => {
   const c = current;
   $("sendTitle").textContent = `Pour ${c.prenom}`;
   $("finalImg").src = blobUrl(c.id + "-png", c.png);
+  for (const [id, bl] of [["storyA", stories.a], ["storyB", stories.b]]) { const old = $(id).src; if (old.startsWith("blob:")) URL.revokeObjectURL(old); $(id).src = URL.createObjectURL(bl); }
   $("msgText").value = defaultMsg(c, saved);
   $("smsTo").textContent = c.tel || "pas de numéro";
   $("copyTel").hidden = !c.tel;
   $("mailOpt").hidden = !c.mail; $("mailTo").textContent = c.mail;
-  for (const id of ["pngMsg", "copyInfo", "shareMsg"]) $(id).hidden = true;
+  for (const id of ["pngMsg", "copyInfo", "shareMsg", "storyMsg"]) $(id).hidden = true;
   setSendState(saved); refreshLinks();
   show("send");
 };
@@ -1041,6 +1089,20 @@ async function shareBlob(blob, prenom, date, text, msgEl) {
   }
 }
 $("shareBtn").onclick = () => shareBlob(current.png, current.prenom, current.date, $("msgText").value, $("shareMsg"));
+let stories = null;
+$("storyBtn").onclick = async () => {
+  const msg = $("storyMsg"), say = (t) => { msg.hidden = false; msg.textContent = t; };
+  const base = `BRUTE-${(current.prenom || "client").normalize("NFD").replace(/[^\w-]/g, "")}`;
+  const files = [new File([stories.a], `${base}-1-avant.jpg`, { type: "image/jpeg" }), new File([stories.b], `${base}-2-apres.jpg`, { type: "image/jpeg" })];
+  let ok = false; try { ok = !!(navigator.canShare && navigator.canShare({ files })); } catch {}
+  if (ok) {
+    try { await navigator.share({ files }); say("Choisis « Enregistrer 2 images » : elles arrivent dans Photos, l'avant puis l'après."); }
+    catch (e) { if (!e || e.name !== "AbortError") say("Le partage n'a pas marché. Appuie longuement sur chaque image pour l'enregistrer."); }
+  } else {
+    for (const f of files) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }
+    say("Images téléchargées. Sinon, appuie longuement sur chaque image.");
+  }
+};
 $("pngBtn").onclick = () => shareBlob(current.png, current.prenom, current.date, "", $("pngMsg"));
 $("sendBack").onclick = () => show("compose");
 $("finishBtn").onclick = () => { toast(`Transformation de ${current.prenom} enregistrée.`); setView("coiffeur"); };
@@ -1051,7 +1113,7 @@ const fmtExp = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", 
 function fromRow(r) {
   return { kind: "remote", id: r.id, prenom: r.client_prenom, tel: r.client_tel, mail: r.client_mail, pub: r.consent_pub, coiffeur: r.coiffeur_name,
     coiffeurId: r.coiffeur_id, date: Date.parse(r.created_at), exp: Date.parse(r.expires_at), tpl: r.template,
-    img: publicUrl(r.image_path), thumb: publicUrl(r.thumb_path), paths: [r.image_path, r.thumb_path] };
+    img: publicUrl(r.image_path), thumb: publicUrl(r.thumb_path), paths: [r.image_path, r.thumb_path, r.image_path.replace(/\.jpg$/, "-avant.jpg"), r.image_path.replace(/\.jpg$/, "-apres.jpg")] };
 }
 function fromLocal(rec) {
   return { kind: "local", id: rec.id, rec, prenom: rec.prenom, tel: rec.tel, mail: rec.mail, pub: rec.pub, coiffeur: rec.coiffeur, coiffeurId: rec.owner,
