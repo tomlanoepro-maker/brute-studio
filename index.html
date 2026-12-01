@@ -205,6 +205,12 @@ a.btn{text-decoration:none}
 .shutter:active{transform:scale(.94)}
 .editctl{display:flex;flex-direction:column;gap:12px}
 .authlogo{height:30px;width:auto;max-width:80%;display:block;margin:0 auto 6px}
+.salonpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.salonpick button{border:0;border-radius:22px;background:rgba(255,252,248,.86);box-shadow:0 0 0 1px var(--line) inset;padding:18px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.salonpick img{height:24px;width:auto;max-width:100%;display:block}
+.salonpick span{font-size:13px;font-weight:500;color:var(--soft)}
+.salonpick button[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--papaye) inset;background:#fff}
+.salonpick button[aria-pressed="true"] span{color:var(--black)}
 .retake{border:0;background:none;color:rgba(255,246,236,.7);font:inherit;font-weight:500;font-size:14px;padding:6px;cursor:pointer;align-self:center;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
@@ -222,7 +228,14 @@ a.btn{text-decoration:none}
 
   <!-- AUTH -->
   <section id="s-auth" class="stephead" hidden style="gap:18px;padding-top:18px">
-    <div class="homehead"><img id="authLogo" class="authlogo" src="img/logo-noir.webp" alt=""><p class="muted">Photos avant/après du salon</p></div>
+    <div class="homehead"><img id="authLogo" class="authlogo" src="img/logo-noir.webp" alt="" hidden><p class="place">Studio avant/après</p><p class="muted">Choisis ton salon, puis connecte-toi.</p></div>
+    <div class="stephead" style="gap:10px">
+      <div class="eyebrow" style="text-align:center">Ton salon</div>
+      <div class="salonpick" role="group" aria-label="Choisir le salon">
+        <button type="button" data-salon="brute" aria-pressed="true"><img src="img/logo-noir.webp" alt="BRUTE"><span>BRUTE</span></button>
+        <button type="button" data-salon="bombarbier" aria-pressed="false"><img src="img/bombarbier/logo-dark.png" alt="Le Bombarbier"><span>Le Bombarbier</span></button>
+      </div>
+    </div>
     <form id="authForm" class="glass namecard" novalidate>
       <h2 id="authTitle" style="font-size:30px">Connexion</h2>
       <div class="field"><label for="aUser">Nom</label><input id="aUser" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Ex. Tom"></div>
@@ -454,6 +467,7 @@ const ready = Promise.all([
 
 function applyTheme(id) {
   S.salon = THEMES[id] ? id : "brute"; T = THEMES[S.salon];
+  document.querySelectorAll(".salonpick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.salon === S.salon));
   Object.assign(C, T.colors);
   const im = TIMG[S.salon] || {};
   IMG.solaire = im.bg; IMG.logoCreme = im.logoLight; IMG.logoNoir = im.logoDark; IMG.emblem = im.emblem || null;
@@ -716,7 +730,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612011532";
+const APP_VERSION = "202612011534";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -805,6 +819,7 @@ function setAuthMode(m) {
   $("authErr").hidden = true;
 }
 $("modeLogin").onclick = () => setAuthMode("login");
+document.querySelectorAll(".salonpick button").forEach(b => b.onclick = () => { applyTheme(b.dataset.salon); setAuthMode(authMode); });
 $("modeSignup").onclick = () => setAuthMode("signup");
 $("modeGerant").onclick = () => setAuthMode("gerant");
 function authError(t) { $("authErr").hidden = false; $("authErr").textContent = t; }
@@ -843,7 +858,9 @@ async function loadProfile(session) {
   const { data, error } = await sb.from("profiles").select("*").eq("id", S.uid).maybeSingle();
   if (error || !data) { S.me = session.user.user_metadata?.display_name || "Coiffeur"; S.role = "coiffeur"; S.hasSalonCol = false; }
   else { S.me = data.display_name; S.role = data.role; S.hasSalonCol = "salon_id" in data; }
+  const picked = S.salon;
   applyTheme(data && data.salon_id || "brute");
+  if (picked !== S.salon) toast(`Ton compte est rattaché à ${T.name}.`);
   $("roleG").hidden = S.role !== "gerant";
 }
 let booted = false;
