@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BRUTE Studio</title>
+<title>Aubert & cie · Studio</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="BRUTE">
+<meta name="apple-mobile-web-app-title" content="Aubert & cie">
 <meta name="theme-color" content="#F5F1EB">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="img/icon-180.png">
-<link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/groupe/icon-180.png">
+<link rel="icon" type="image/png" href="img/groupe/icon-192.png">
 
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -20,6 +20,8 @@ body{margin:0}
 /* Layout: one iPhone-width column, Apple-like calm. Pale warm ground that melts into the BRUTE orange gradient at the bottom, frosted glass cards, pill controls, thin Monoglyphic for type, Merta reserved for the visuals. */
 @font-face{font-family:"Merta";src:url("fonts/MertaSans-Black.ttf") format("truetype");font-weight:900;font-display:block}
 @font-face{font-family:"Merta";src:url("fonts/MertaSans-ExtraBold.ttf") format("truetype");font-weight:800;font-display:block}
+@font-face{font-family:"Playfair";src:url("fonts/PlayfairDisplay.ttf") format("truetype");font-weight:400 900;font-display:block}
+@font-face{font-family:"Montserrat";src:url("fonts/Montserrat.ttf") format("truetype");font-weight:100 900;font-display:block}
 @font-face{font-family:"Oswald";src:url("fonts/Oswald.ttf") format("truetype");font-weight:200 700;font-display:block}
 @font-face{font-family:"Mono";src:url("fonts/Monoglyphic-Light.otf") format("opentype");font-weight:300;font-display:swap}
 @font-face{font-family:"Mono";src:url("fonts/Monoglyphic-Medium.otf") format("opentype");font-weight:500;font-display:swap}
@@ -137,7 +139,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chip[aria-pressed="true"]{background:var(--black);color:var(--creme);box-shadow:none}
 .preview{background:#141110;display:flex;justify-content:center;padding:16px;border-radius:30px}
 .preview canvas{max-width:100%;max-height:60vh;width:auto;height:auto;display:block;border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
-.tpls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tpls{display:grid;grid-template-columns:repeat(2,minmax(0,132px));gap:14px}
 .tpl{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:500;text-align:center;color:var(--soft)}
 .tpl canvas{width:100%;aspect-ratio:9/16;display:block;background:var(--black);border-radius:12px;transition:transform .15s}
 .tpl[aria-pressed="true"]{color:var(--black)}
@@ -204,10 +206,14 @@ a.btn{text-decoration:none}
 .shutter{width:76px;height:76px;border-radius:50%;border:4px solid var(--creme);background:var(--cta);cursor:pointer;box-shadow:0 0 0 4px rgba(255,246,236,.15),0 10px 24px var(--cta-shadow)}
 .shutter:active{transform:scale(.94)}
 .editctl{display:flex;flex-direction:column;gap:12px}
+.salonbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:18px;background:var(--glass);border:1px solid var(--glass-line)}
+.salonbar label{font-weight:500;font-size:13px;color:var(--soft)}
+.salonbar select{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-weight:500;font-size:17px;color:var(--black);-webkit-appearance:none;appearance:none;padding:4px 0}
 .authlogo{height:30px;width:auto;max-width:80%;display:block;margin:0 auto 6px}
+.grouplogo{height:64px;width:auto;display:block;margin:0 auto 4px}
 .salonpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .salonpick button{border:0;border-radius:22px;background:rgba(255,252,248,.86);box-shadow:0 0 0 1px var(--line) inset;padding:18px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
-.salonpick img{height:24px;width:auto;max-width:100%;display:block}
+.salonpick img{height:26px;width:auto;max-width:100%;object-fit:contain;display:block}
 .salonpick span{font-size:13px;font-weight:500;color:var(--soft)}
 .salonpick button[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--papaye) inset;background:#fff}
 .salonpick button[aria-pressed="true"] span{color:var(--black)}
@@ -228,12 +234,14 @@ a.btn{text-decoration:none}
 
   <!-- AUTH -->
   <section id="s-auth" class="stephead" hidden style="gap:18px;padding-top:18px">
-    <div class="homehead"><img id="authLogo" class="authlogo" src="img/logo-noir.webp" alt="" hidden><p class="place">Studio avant/après</p><p class="muted">Choisis ton salon, puis connecte-toi.</p></div>
+    <div class="homehead"><img id="authLogo" class="grouplogo" src="img/groupe/logo-dark.png" alt="Aubert & cie"><p class="muted">Studio avant/après · choisis ton salon</p></div>
     <div class="stephead" style="gap:10px">
       <div class="eyebrow" style="text-align:center">Ton salon</div>
       <div class="salonpick" role="group" aria-label="Choisir le salon">
-        <button type="button" data-salon="brute" aria-pressed="true"><img src="img/logo-noir.webp" alt="BRUTE"><span>BRUTE</span></button>
-        <button type="button" data-salon="bombarbier" aria-pressed="false"><img src="img/bombarbier/logo-dark.png" alt="Le Bombarbier"><span>Le Bombarbier</span></button>
+        <button type="button" data-salon="brute" aria-pressed="true"><img src="img/logo-noir.webp" alt=""><span>BRUTE</span></button>
+        <button type="button" data-salon="bombarbier" aria-pressed="false"><img src="img/bombarbier/logo-dark.png" alt=""><span>Le Bombarbier</span></button>
+        <button type="button" data-salon="franck-provost" aria-pressed="false"><img src="img/franck-provost/logo-dark.png" alt=""><span>Franck Provost</span></button>
+        <button type="button" data-salon="atelier-intermede" aria-pressed="false"><img src="img/atelier-intermede/logo-dark.png" alt=""><span>L'Atelier Intermède</span></button>
       </div>
     </div>
     <form id="authForm" class="glass namecard" novalidate>
@@ -330,7 +338,6 @@ a.btn{text-decoration:none}
       <div class="chips" id="fmtChips">
         <button class="chip" data-fmt="9x16" aria-pressed="true">9:16 Story</button>
         <button class="chip" data-fmt="4x5" aria-pressed="false">4:5 Post</button>
-        <button class="chip" data-fmt="1x1" aria-pressed="false">1:1 Carré</button>
       </div>
     </div>
     <div class="stephead"><div class="eyebrow">Modèle</div><div class="tpls" id="tpls"></div></div>
@@ -384,7 +391,8 @@ a.btn{text-decoration:none}
 
   <!-- MANAGER -->
   <section id="s-manager" class="stephead" hidden style="gap:18px">
-    <div class="stephead"><div class="eyebrow">Espace gérant</div><h2>Toutes les transformations</h2></div>
+    <div class="stephead"><div class="eyebrow" id="mgrEyebrow">Espace gérant</div><h2 id="mgrTitle">Toutes les transformations</h2></div>
+    <div class="salonbar" id="salonBar" hidden><label for="salonSel">Salon</label><select id="salonSel"></select></div>
     <div class="kpis glass">
       <div class="kpi"><b id="kTotal">0</b><small>visuels</small></div>
       <div class="kpi"><b id="kPub">0</b><small>publiables</small></div>
@@ -411,45 +419,67 @@ a.btn{text-decoration:none}
 <script>
 (() => {
 const FW = 900, FH = 1200, EYE = 480; // canonical portrait frame, eye line
-const FORMATS = { "9x16": [1080, 1920], "4x5": [1080, 1350], "1x1": [1080, 1080] };
+const FORMATS = { "9x16": [1080, 1920], "4x5": [1080, 1350], "1x1": [1080, 1080] }; // 1x1 only for thumbnails
 const TEMPLATES = [
-  { id: "degrade", name: "Dégradé" },
-  { id: "motif", name: "Motif" },
-  { id: "plein", name: "Plein cadre" },
-  { id: "split", name: "Split" },
+  { id: "couleur", name: "Couleur" },
   { id: "minimal", name: "Minimal" },
 ];
 const C = { papaye: "#E73F12", off: "#DDDBCE", black: "#0B0605", creme: "#FFF6EC" };
-// One app, several salons: each salon has its own identity (colours, logos, type) chosen from the account's salon.
+// One app for the Aubert & cie group: each salon has its own identity, chosen from the account's salon.
 const THEMES = {
   brute: {
-    name: "BRUTE", file: "BRUTE", signature: "BRUTE · coiffure masculine",
+    name: "BRUTE", chez: "chez BRUTE", thanks: "Merci d'être venu", file: "BRUTE", sign: "BRUTE · coiffure masculine",
     colors: { papaye: "#E73F12", off: "#DDDBCE", black: "#0B0605", creme: "#FFF6EC" }, rgb: "231,63,18", minimalBg: "#F5F1EB",
+    tagBefore: ["#0B0605", "#FFF6EC"], tagAfter: ["#E73F12", "#FFF6EC"],
     css: { "--papaye": "#E73F12", "--ground": "#F5F1EB", "--black": "#0B0605", "--creme": "#FFF6EC",
       "--cta": "linear-gradient(160deg,#F2803F 0%,#E73F12 55%,#D52A18 100%)", "--cta-shadow": "rgba(231,63,18,.3)",
       "--accent-ink": "#B8300C", "--accent-soft": "rgba(231,63,18,.12)",
       "--horizon": "radial-gradient(120% 85% at 50% 118%,#C42114 0%,#E73F12 28%,#F07A3A 46%,#F6C79A 62%,rgba(245,241,235,0) 80%)" },
     img: { bg: "img/degrade-solaire.webp", logoLight: "img/logo-creme.webp", logoDark: "img/logo-noir.webp" },
-    icon: "img/icon-180.png", font: (s) => `900 ${s}px Merta, "Arial Black", sans-serif`, word: "BRUTE ",
+    style: "degrade", couleurName: "Dégradé", font: (s) => `900 ${s}px Merta, "Arial Black", sans-serif`,
   },
   bombarbier: {
-    name: "Le Bombarbier", file: "LeBombarbier", signature: "Le Bombarbier",
+    name: "Le Bombarbier", chez: "au Bombarbier", thanks: "Merci d'être venu", file: "LeBombarbier", sign: "Le Bombarbier",
     colors: { papaye: "#826B5A", off: "#EFE7DC", black: "#1D1A18", creme: "#FFFDF7" }, rgb: "110,88,73", minimalBg: "#FBF8F2",
+    tagBefore: ["#1D1A18", "#FFFDF7"], tagAfter: ["#FFFDF7", "#1D1A18"],
     css: { "--papaye": "#826B5A", "--ground": "#FBF8F2", "--black": "#1D1A18", "--creme": "#FFFDF7",
       "--cta": "linear-gradient(160deg,#A38A76 0%,#826B5A 55%,#6A5546 100%)", "--cta-shadow": "rgba(110,88,73,.3)",
       "--accent-ink": "#6A5546", "--accent-soft": "rgba(130,107,90,.14)",
       "--horizon": "radial-gradient(120% 85% at 50% 118%,#5E4A3C 0%,#826B5A 30%,#B9A28C 48%,#E9DDCD 64%,rgba(251,248,242,0) 82%)" },
-    img: { bg: "img/bombarbier/degrade.webp", logoLight: "img/bombarbier/logo-light.png", logoDark: "img/bombarbier/logo-dark.png", emblem: "img/bombarbier/jaguar-brown.png" },
-    icon: "img/bombarbier/icon-180.png", font: (s) => `600 ${s}px Oswald, "Arial Narrow", sans-serif`, word: "LE BOMBARBIER ",
+    img: { logoLight: "img/bombarbier/logo-light.png", logoDark: "img/bombarbier/logo-dark.png", emblem: "img/bombarbier/jaguar-cream.png" },
+    style: "emblem", ground: "#7A6352", couleurName: "Jaguar", font: (s) => `600 ${s}px Oswald, "Arial Narrow", sans-serif`,
+  },
+  "franck-provost": {
+    name: "Franck Provost", chez: "chez Franck Provost", thanks: "Merci pour ta visite", file: "FranckProvost", sign: "Franck Provost",
+    colors: { papaye: "#121212", off: "#EDEBE7", black: "#121212", creme: "#FAF8F5" }, rgb: "18,18,18", minimalBg: "#F7F6F4",
+    tagBefore: ["#FAF8F5", "#121212"], tagAfter: ["#121212", "#FAF8F5"],
+    css: { "--papaye": "#121212", "--ground": "#F7F6F4", "--black": "#121212", "--creme": "#FAF8F5",
+      "--cta": "linear-gradient(160deg,#4A4846 0%,#232221 55%,#0E0E0E 100%)", "--cta-shadow": "rgba(18,18,18,.25)",
+      "--accent-ink": "#121212", "--accent-soft": "rgba(18,18,18,.08)",
+      "--horizon": "radial-gradient(120% 85% at 50% 118%,#1A1A1A 0%,#3A3836 30%,#8C8782 48%,#DCD8D2 64%,rgba(247,246,244,0) 82%)" },
+    img: { bg: "img/franck-provost/degrade.webp", logoLight: "img/franck-provost/logo-light.png", logoDark: "img/franck-provost/logo-dark.png" },
+    style: "degrade", couleurName: "Dégradé", font: (s) => `700 ${s}px "Playfair", Georgia, serif`,
+  },
+  "atelier-intermede": {
+    name: "L'Atelier Intermède", chez: "à L'Atelier Intermède", thanks: "Merci pour ta visite", file: "AtelierIntermede", sign: "L'Atelier Intermède · coiffeur & coloriste",
+    colors: { papaye: "#8C7F70", off: "#ECE7E0", black: "#2A2826", creme: "#FAF8F5" }, rgb: "90,82,74", minimalBg: "#F6F3EF",
+    tagBefore: ["#2A2826", "#FAF8F5"], tagAfter: ["#FAF8F5", "#2A2826"],
+    css: { "--papaye": "#8C7F70", "--ground": "#F6F3EF", "--black": "#2A2826", "--creme": "#FAF8F5",
+      "--cta": "linear-gradient(160deg,#A89B8B 0%,#8C7F70 55%,#6E6357 100%)", "--cta-shadow": "rgba(110,99,87,.28)",
+      "--accent-ink": "#5F554B", "--accent-soft": "rgba(140,127,112,.14)",
+      "--horizon": "radial-gradient(120% 85% at 50% 118%,#4A4642 0%,#8C7F70 30%,#BDB2A5 48%,#E9E3DB 64%,rgba(246,243,239,0) 82%)" },
+    img: { bg: "img/atelier-intermede/degrade.webp", logoLight: "img/atelier-intermede/logo-light.png", logoDark: "img/atelier-intermede/logo-dark.png" },
+    style: "degrade", couleurName: "Dégradé", font: (s) => `600 ${s}px "Montserrat", "Helvetica Neue", sans-serif`,
   },
 };
+const SALON_IDS = Object.keys(THEMES);
 let T = THEMES.brute;
 const $ = (id) => document.getElementById(id);
 
 const S = {
   role: "coiffeur",
   client: {}, avant: null, apres: null, which: "avant",
-  fmt: "9x16", tpl: "degrade", grain: true, ghost: true,
+  fmt: "9x16", tpl: "couleur", grain: true, ghost: true,
 };
 
 /* ---------- assets ---------- */
@@ -458,7 +488,7 @@ function loadImg(src) { return new Promise((res) => { const i = new Image(); i.o
 const TIMG = {};
 const ready = Promise.all([
   ...Object.entries(THEMES).flatMap(([id, th]) => Object.entries(th.img).map(([k, src]) => loadImg(src).then(i => { (TIMG[id] = TIMG[id] || {})[k] = i; }))),
-  document.fonts ? document.fonts.load('600 60px "Oswald"').catch(() => {}) : null,
+  document.fonts ? Promise.all([document.fonts.load('600 60px "Oswald"'), document.fonts.load('700 60px "Playfair"'), document.fonts.load('600 60px "Montserrat"')]).catch(() => {}) : null,
   document.fonts ? Promise.all([
     document.fonts.load('900 60px "Merta"'), document.fonts.load('800 60px "Merta"'),
     document.fonts.load('300 20px "Mono"'), document.fonts.load('500 20px "Mono"'), document.fonts.load('700 20px "Mono"'),
@@ -470,19 +500,15 @@ function applyTheme(id) {
   document.querySelectorAll(".salonpick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.salon === S.salon));
   Object.assign(C, T.colors);
   const im = TIMG[S.salon] || {};
-  IMG.solaire = im.bg; IMG.logoCreme = im.logoLight; IMG.logoNoir = im.logoDark; IMG.emblem = im.emblem || null;
+  IMG.solaire = im.bg || null; IMG.logoCreme = im.logoLight; IMG.logoNoir = im.logoDark; IMG.emblem = im.emblem || null;
   const root = document.documentElement.style;
   for (const [k, v] of Object.entries(T.css)) root.setProperty(k, v);
   document.querySelectorAll(".bname").forEach(e => e.textContent = T.name);
-  $("topLogo").src = T.img.logoDark; $("authLogo").src = T.img.logoDark;
+  $("topLogo").src = T.img.logoDark;
   $("homePlace").textContent = T.name;
-  document.title = `${T.name} · Studio`;
-  document.querySelector('link[rel="apple-touch-icon"]').href = T.icon;
-  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = T.name;
   document.querySelector('meta[name="theme-color"]').content = T.css["--ground"];
   try { localStorage.setItem("brute-salon", S.salon); } catch {}
 }
-const LAR = () => IMG.logoCreme ? IMG.logoCreme.width / IMG.logoCreme.height : 3.726;
 
 /* ---------- random ---------- */
 function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
@@ -603,95 +629,67 @@ function pair(x, y, w, h, gap, vertical) {
   return vertical ? [[x, y, w, (h - gap) / 2], [x, y + (h + gap) / 2, w, (h - gap) / 2]]
                   : [[x, y, (w - gap) / 2, h], [x + (w + gap) / 2, y, (w - gap) / 2, h]];
 }
-function pattern(ctx, W, H, size, color) {
-  if (IMG.emblem) { // salons with an emblem: one large, faded emblem instead of the word pattern
-    const e = IMG.emblem, w = W * 1.15, h = w * e.height / e.width;
-    ctx.save(); ctx.globalAlpha = .22; ctx.drawImage(e, (W - w) / 2 + W * .08, (H - h) / 2, w, h); ctx.restore(); return;
-  }
-  ctx.fillStyle = color; ctx.font = T.font(size); ctx.textBaseline = "alphabetic";
-  const word = T.word, ww = ctx.measureText(word).width, step = size * .93;
-  let row = 0;
-  for (let y = size * .85; y < H + size; y += step, row++) {
-    for (let x = -((row * .34) % 1) * ww; x < W; x += ww) ctx.fillText(word, x, y);
-  }
-}
 function grainPass(ctx, W, H, amt = 24, seed = 3) {
   const im = ctx.getImageData(0, 0, W, H), d = im.data, r = rng(seed);
   for (let i = 0; i < d.length; i += 4) { const n = (r() - .5) * amt; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
   ctx.putImageData(im, 0, 0);
 }
+// Draws a logo inside a box (max width and height), centred on cx; returns its height.
+function logoFit(ctx, img, cx, y, maxW, maxH) {
+  if (!img) return 0;
+  const k = Math.min(maxW / img.width, maxH / img.height), w = img.width * k, h = img.height * k;
+  ctx.drawImage(img, cx - w / 2, y, w, h); return h;
+}
+// Emblem layout (Le Bombarbier): solid salon colour, the emblem very large in the upper part, wordmark on top,
+// the two photos side by side underneath so the emblem stays visible.
+function composeEmblem(ctx, W, H, fmt, A, B) {
+  const tall = fmt === "9x16";
+  ctx.fillStyle = T.ground || C.papaye; ctx.fillRect(0, 0, W, H);
+  const side = tall ? 80 : 70, gap = tall ? 24 : 20, pw = (W - 2 * side - gap) / 2;
+  const ph = tall ? pw * 4 / 3 : Math.min(pw * 1.15, H * .46), py = H - (tall ? 90 : 60) - ph;
+  const e = IMG.emblem;
+  if (e) {
+    const ew = tall ? W * 1.12 : W * .86, eh = ew * e.height / e.width, ey = tall ? 150 : 110;
+    ctx.save(); ctx.globalAlpha = .34; ctx.drawImage(e, (W - ew) / 2 + ew * .04, ey, ew, eh); ctx.restore();
+  }
+  logoFit(ctx, IMG.logoCreme, W / 2, tall ? 90 : 46, tall ? 620 : 470, tall ? 120 : 90);
+  const R = [[side, py, pw, ph], [side + pw + gap, py, pw, ph]];
+  ctx.fillStyle = C.creme; for (const rc of R) ctx.fillRect(rc[0] - 6, rc[1] - 6, rc[2] + 12, rc[3] + 12);
+  cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]);
+  const ts = tall ? 40 : 34;
+  tag(ctx, "AVANT", R[0][0] + 18, R[0][1] + R[0][3] - ts * 1.22 - 18, T.tagBefore[0], T.tagBefore[1], ts);
+  tag(ctx, "APRÈS", R[1][0] + 18, R[1][1] + R[1][3] - ts * 1.22 - 18, T.tagAfter[0], T.tagAfter[1], ts);
+}
 function compose(cv, fmt, tpl, A, B, opts = {}) {
   const [W, H] = FORMATS[fmt], k = opts.scale || 1;
   cv.width = Math.round(W * k); cv.height = Math.round(H * k);
   const ctx = cv.getContext("2d"); ctx.setTransform(k, 0, 0, k, 0, 0);
-  const tall = fmt === "9x16", m = tall ? 64 : 54;
+  const tall = fmt === "9x16", sq = fmt === "1x1";
   ctx.fillStyle = C.black; ctx.fillRect(0, 0, W, H);
-
-  if (tpl === "degrade") {
-    bgCover(ctx, IMG.solaire, W, H);
-    const lw = tall ? 600 : 430, ly = tall ? m + 30 : m - 6;
-    const lh = logo(ctx, IMG.logoCreme, W / 2, ly, lw);
-    const top = ly + lh + (tall ? 64 : 34), bottom = H - m;
-    const R = pair(m, top, W - 2 * m, bottom - top, 18, tall);
-    cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]);
-    tag(ctx, "AVANT", R[0][0] + 22, R[0][1] + R[0][3] - 82, C.black, C.creme, tall ? 46 : 38);
-    tag(ctx, "APRÈS", R[1][0] + 22, R[1][1] + R[1][3] - 82, C.papaye, C.creme, tall ? 46 : 38);
-  }
-  else if (tpl === "motif") {
-    ctx.fillStyle = C.off; ctx.fillRect(0, 0, W, H);
-    pattern(ctx, W, H, tall ? 128 : 112, C.papaye);
-    const band = tall ? 230 : 160;
-    const R = pair(m + 10, m + 10, W - 2 * (m + 10), H - band - 2 * (m + 10), 26, tall);
-    for (const [i, rc] of R.entries()) {
-      ctx.fillStyle = C.off; ctx.fillRect(rc[0] - 12, rc[1] - 12, rc[2] + 24, rc[3] + 24);
-      cover(ctx, i ? B : A, ...rc);
-    }
-    tag(ctx, "AVANT", R[0][0] + 20, R[0][1] + 20, C.off, C.papaye, tall ? 44 : 36);
-    tag(ctx, "APRÈS", R[1][0] + 20, R[1][1] + 20, C.papaye, C.creme, tall ? 44 : 36);
-    ctx.fillStyle = C.papaye; ctx.fillRect(0, H - band, W, band);
-    const lw = tall ? 520 : 380; logo(ctx, IMG.logoCreme, W / 2, H - band / 2 - (lw / LAR()) / 2, lw);
-  }
-  else if (tpl === "plein") {
-    cover(ctx, B, 0, 0, W, H, tall ? .36 : .40);
-    const g = ctx.createLinearGradient(0, H * .5, 0, H);
-    g.addColorStop(0, `rgba(${T.rgb},0)`); g.addColorStop(.55, `rgba(${T.rgb},.55)`); g.addColorStop(1, `rgba(${T.rgb},.95)`);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    const iw = tall ? 370 : 290, ih = iw * 4 / 3;
-    ctx.fillStyle = C.off; ctx.fillRect(m - 10, m - 10, iw + 20, ih + 20);
-    cover(ctx, A, m, m, iw, ih);
-    tag(ctx, "AVANT", m, m + ih + 10, C.black, C.creme, tall ? 38 : 32);
-    tag(ctx, "APRÈS", W - m, m, C.papaye, C.creme, tall ? 46 : 38, "right");
-    const lw = tall ? 640 : 470; logo(ctx, IMG.logoCreme, W / 2, H - m - lw / LAR() - (tall ? 30 : 0), lw);
-  }
-  else if (tpl === "minimal") {
-    // Ultra minimal: plain cream ground, two clean photos, tiny lowercase labels, small black logo.
+  if (tpl === "minimal") {
+    // Ultra minimal: plain light ground, two clean photos, tiny lowercase labels, small dark logo.
     ctx.fillStyle = T.minimalBg; ctx.fillRect(0, 0, W, H);
     const mm = tall ? 96 : 80, lab = tall ? 30 : 26, foot = tall ? 210 : 150, gap = tall ? 86 : 28;
     const R = pair(mm, mm, W - 2 * mm, H - mm - foot - lab * 2, gap, tall);
     ctx.font = `300 ${lab}px Mono, "Helvetica Neue", Arial, sans-serif`; ctx.fillStyle = C.black; ctx.textBaseline = "alphabetic";
-    R.forEach((rc, i) => {
-      cover(ctx, i ? B : A, ...rc);
-      ctx.fillText(i ? "après" : "avant", rc[0], rc[1] + rc[3] + lab * 1.6);
-    });
-    const lw = tall ? 230 : 180; logo(ctx, IMG.logoNoir, W / 2, H - foot / 2 - (lw / LAR()) / 2 + (tall ? 10 : 6), lw);
-  }
-  else if (tpl === "split") {
-    const band = tall ? 170 : 140;
-    if (tall) {
-      const h = (H - band) / 2;
-      cover(ctx, A, 0, 0, W, h); cover(ctx, B, 0, h + band, W, h);
-      ctx.fillStyle = C.papaye; ctx.fillRect(0, h, W, band);
-      logo(ctx, IMG.logoCreme, W / 2, h + band / 2 - 440 / LAR() / 2, 440);
-      tag(ctx, "AVANT", m, m, C.black, C.creme, 46);
-      tag(ctx, "APRÈS", m, H - m - 56, C.papaye, C.creme, 46);
-    } else {
-      const w = (W - 14) / 2, h = H - band;
-      cover(ctx, A, 0, 0, w, h); cover(ctx, B, w + 14, 0, w, h);
-      ctx.fillStyle = C.papaye; ctx.fillRect(w, 0, 14, h); ctx.fillRect(0, h, W, band);
-      logo(ctx, IMG.logoCreme, W / 2, h + band / 2 - 400 / LAR() / 2, 400);
-      tag(ctx, "AVANT", m - 20, m - 20, C.black, C.creme, 36);
-      tag(ctx, "APRÈS", w + 14 + m - 20, m - 20, C.papaye, C.creme, 36);
-    }
+    R.forEach((rc, i) => { cover(ctx, i ? B : A, ...rc); ctx.fillText(i ? "après" : "avant", rc[0], rc[1] + rc[3] + lab * 1.6); });
+    const mw = tall ? 250 : 200, mh = tall ? 64 : 52;
+    const lh = Math.min(mh, mw * (IMG.logoNoir ? IMG.logoNoir.height / IMG.logoNoir.width : .27));
+    logoFit(ctx, IMG.logoNoir, W / 2, H - foot / 2 - lh / 2 + (tall ? 10 : 6), mw, mh);
+  } else if (T.style === "emblem") {
+    composeEmblem(ctx, W, H, fmt, A, B);
+  } else {
+    // "Couleur": the salon's gradient, logo on top, the two photos below.
+    bgCover(ctx, IMG.solaire, W, H);
+    const m = tall ? 64 : 54, side = m;
+    const ly = tall ? m + 30 : m - 6, maxW = tall ? 600 : (sq ? 380 : 430), maxH = tall ? 170 : 110;
+    const lh = logoFit(ctx, IMG.logoCreme, W / 2, ly, maxW, maxH);
+    const top = ly + lh + (tall ? 64 : 34), bottom = H - m;
+    const R = pair(side, top, W - 2 * side, bottom - top, 18, tall);
+    cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]);
+    const ts = tall ? 46 : 38;
+    tag(ctx, "AVANT", R[0][0] + 22, R[0][1] + R[0][3] - 82, T.tagBefore[0], T.tagBefore[1], ts);
+    tag(ctx, "APRÈS", R[1][0] + 22, R[1][1] + R[1][3] - 82, T.tagAfter[0], T.tagAfter[1], ts);
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (opts.grain !== false) grainPass(ctx, cv.width, cv.height, 26, 9);
@@ -708,14 +706,15 @@ function composeStory(cv, tpl, P, after, opts = {}) {
     cover(ctx, P, ...rc);
     ctx.font = '300 36px Mono, "Helvetica Neue", Arial, sans-serif'; ctx.fillStyle = C.black; ctx.textBaseline = "alphabetic";
     ctx.fillText(after ? "après" : "avant", rc[0], rc[1] + rc[3] + 62);
-    logo(ctx, IMG.logoNoir, W / 2, H - 180, 250);
+    logoFit(ctx, IMG.logoNoir, W / 2, H - 190, 270, 70);
   } else {
     cover(ctx, P, 0, 0, W, H, .40);
     const g = ctx.createLinearGradient(0, H * .62, 0, H);
     g.addColorStop(0, `rgba(${T.rgb},0)`); g.addColorStop(.6, `rgba(${T.rgb},.5)`); g.addColorStop(1, `rgba(${T.rgb},.92)`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    tag(ctx, after ? "APRÈS" : "AVANT", 64, 150, after ? C.papaye : C.black, C.creme, 52);
-    logo(ctx, IMG.logoCreme, W / 2, H - 120 - 560 / LAR(), 560);
+    const t = after ? T.tagAfter : T.tagBefore;
+    tag(ctx, after ? "APRÈS" : "AVANT", 64, 150, t[0], t[1], 52);
+    logoFit(ctx, IMG.logoCreme, W / 2, H - 120 - 160, 600, 160);
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (opts.grain !== false) grainPass(ctx, cv.width, cv.height, 26, after ? 11 : 10);
@@ -730,7 +729,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612011534";
+const APP_VERSION = "202612011544";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -859,9 +858,14 @@ async function loadProfile(session) {
   if (error || !data) { S.me = session.user.user_metadata?.display_name || "Coiffeur"; S.role = "coiffeur"; S.hasSalonCol = false; }
   else { S.me = data.display_name; S.role = data.role; S.hasSalonCol = "salon_id" in data; }
   const picked = S.salon;
-  applyTheme(data && data.salon_id || "brute");
-  if (picked !== S.salon) toast(`Ton compte est rattaché à ${T.name}.`);
-  $("roleG").hidden = S.role !== "gerant";
+  S.isAdmin = S.role === "admin";
+  if (S.isAdmin) applyTheme(picked);
+  else {
+    applyTheme(data && data.salon_id || "brute");
+    if (picked !== S.salon) toast(`Ton compte est rattaché à ${T.name}.`);
+  }
+  $("roleG").hidden = !(S.role === "gerant" || S.isAdmin);
+  $("roleG").textContent = S.isAdmin ? "Groupe" : "Gérant";
 }
 let booted = false;
 async function onSession(session) {
@@ -1029,6 +1033,7 @@ function refreshCompose() {
   compose($("outCv"), S.fmt, S.tpl, A, B, { grain: S.grain, scale: .5 });
   document.querySelectorAll(".tpl").forEach(b => b.setAttribute("aria-pressed", b.dataset.tpl === S.tpl));
   document.querySelectorAll("#fmtChips .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.fmt === S.fmt));
+  document.querySelectorAll(".tpl").forEach(b => { b.querySelector("span").textContent = b.dataset.tpl === "couleur" ? T.couleurName : "Minimal"; });
   for (const t of TEMPLATES) { const cv = tplCanvases[t.id]; compose(cv, S.fmt, t.id, A, B, { grain: false, scale: .16 }); cv.style.aspectRatio = FORMATS[S.fmt][0] + "/" + FORMATS[S.fmt][1]; }
 }
 async function openCompose() { await ready; show("compose"); refreshCompose(); }
@@ -1083,8 +1088,8 @@ const digits = (t) => (t || "").replace(/[^\d+]/g, "");
 const linkFor = (rec) => `${APP_URL}v.html?c=${rec.key.slice(0, 6)}&s=${rec.salon || S.salon}#${rec.owner}/${rec.key}`;
 function defaultMsg(rec, withLink) {
   return withLink
-    ? `Salut ${rec.prenom} ! Voici ton avant/après chez ${T.name} (le visuel et tes photos brutes) : ${linkFor(rec)}\nMerci pour ta confiance, à très vite.\n${T.signature}`
-    : `Salut ${rec.prenom} ! Voici ton avant/après chez ${T.name}. Merci pour ta confiance, à très vite.\n${T.signature}`;
+    ? `Salut ${rec.prenom} ! ${T.thanks} ${T.chez}. Voici ton avant/après (le visuel et tes photos brutes) : ${linkFor(rec)}\nÀ très vite !\n${T.sign}`
+    : `Salut ${rec.prenom} ! ${T.thanks} ${T.chez}. Voici ton avant/après. À très vite !\n${T.sign}`;
 }
 function refreshLinks() {
   const msg = $("msgText").value, c = current;
@@ -1199,11 +1204,11 @@ const fmtDate = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "2-digit",
 const fmtExp = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
 function fromRow(r) {
   return { kind: "remote", id: r.id, prenom: r.client_prenom, tel: r.client_tel, mail: r.client_mail, pub: r.consent_pub, coiffeur: r.coiffeur_name,
-    coiffeurId: r.coiffeur_id, date: Date.parse(r.created_at), exp: Date.parse(r.expires_at), tpl: r.template,
+    coiffeurId: r.coiffeur_id, salon: r.salon_id || "brute", date: Date.parse(r.created_at), exp: Date.parse(r.expires_at), tpl: r.template,
     img: publicUrl(r.image_path), thumb: publicUrl(r.thumb_path), paths: [r.image_path, r.thumb_path, r.image_path.replace(/\.jpg$/, "-avant.jpg"), r.image_path.replace(/\.jpg$/, "-apres.jpg")] };
 }
 function fromLocal(rec) {
-  return { kind: "local", id: rec.id, rec, prenom: rec.prenom, tel: rec.tel, mail: rec.mail, pub: rec.pub, coiffeur: rec.coiffeur, coiffeurId: rec.owner,
+  return { kind: "local", id: rec.id, rec, prenom: rec.prenom, tel: rec.tel, mail: rec.mail, pub: rec.pub, coiffeur: rec.coiffeur, coiffeurId: rec.owner, salon: rec.salon || "brute",
     date: rec.date, exp: rec.date + YEAR, tpl: rec.tpl, img: blobUrl(rec.id + "-png", rec.png), thumb: blobUrl(rec.id + "-th", rec.thumb) };
 }
 async function fetchItems(all) {
@@ -1244,7 +1249,8 @@ async function renderHome() {
     box.appendChild(row);
   }
 }
-let teamFilter = "Tous", allItems = [];
+let teamFilter = "Tous", allItems = [], salonFilter = "";
+$("salonSel").onchange = (e) => { salonFilter = e.target.value; teamFilter = "Tous"; if (salonFilter) applyTheme(salonFilter); renderManager(false); };
 async function purgeExpired(items) {
   const now = Date.now(), old = items.filter(h => h.kind === "remote" && h.exp < now);
   for (const h of old) await removeItem(h).catch(() => {});
@@ -1254,9 +1260,21 @@ async function renderManager(refetch = true) {
   if (refetch) {
     try { allItems = await purgeExpired(await fetchItems(true)); } catch { toast("Impossible de charger les transformations (connexion)."); }
   }
-  const team = [...new Set(allItems.map(h => h.coiffeur))].sort((a, b) => a.localeCompare(b, "fr"));
+  $("salonBar").hidden = !S.isAdmin;
+  $("mgrEyebrow").textContent = S.isAdmin ? "Groupe Aubert & cie" : `Espace gérant · ${T.name}`;
+  if (S.isAdmin) {
+    const sel = $("salonSel");
+    if (!sel.options.length) {
+      const o = document.createElement("option"); o.value = ""; o.textContent = "Tous les salons"; sel.appendChild(o);
+      for (const id of SALON_IDS) { const op = document.createElement("option"); op.value = id; op.textContent = THEMES[id].name; sel.appendChild(op); }
+    }
+    sel.value = salonFilter;
+    $("mgrTitle").textContent = salonFilter ? THEMES[salonFilter].name : "Tous les salons";
+  } else $("mgrTitle").textContent = "Toutes les transformations";
+  const inSalon = allItems.filter(h => !salonFilter || h.salon === salonFilter);
+  const team = [...new Set(inSalon.map(h => h.coiffeur))].sort((a, b) => a.localeCompare(b, "fr"));
   if (teamFilter !== "Tous" && !team.includes(teamFilter)) teamFilter = "Tous";
-  const list = allItems.filter(h => teamFilter === "Tous" || h.coiffeur === teamFilter);
+  const list = inSalon.filter(h => teamFilter === "Tous" || h.coiffeur === teamFilter);
   $("kTotal").textContent = list.length; $("kPub").textContent = list.filter(h => h.pub).length; $("kTeam").textContent = team.length;
   const chips = $("teamChips"); chips.innerHTML = "";
   for (const n of ["Tous", ...team]) {
@@ -1269,7 +1287,7 @@ async function renderManager(refetch = true) {
     const img = document.createElement("img"); img.src = h.thumb; img.alt = `Avant/après de ${h.prenom}`; img.loading = "lazy";
     const meta = document.createElement("div"); meta.className = "meta";
     const b = document.createElement("b"); b.textContent = h.prenom; meta.append(b, pillFor(h));
-    const sm = document.createElement("small"); sm.textContent = `${h.coiffeur} · ${fmtDate(h.date)}${h.tel ? " · " + h.tel : ""}`;
+    const sm = document.createElement("small"); sm.textContent = `${S.isAdmin && !salonFilter ? (THEMES[h.salon] || THEMES.brute).name + " · " : ""}${h.coiffeur} · ${fmtDate(h.date)}${h.tel ? " · " + h.tel : ""}`;
     const ex = document.createElement("small"); ex.textContent = `Supprimé le ${fmtExp(h.exp)}`;
     card.append(img, meta, sm, ex); card.onclick = () => openSheet(h);
     g.appendChild(card);
@@ -1289,7 +1307,7 @@ function openSheet(h) {
   $("sheetImg").src = h.img;
   $("sheetTxt").textContent = `${h.prenom} · par ${h.coiffeur} · ${fmtDate(h.date)} · ${h.pub ? "publication autorisée" : "ne pas publier"}${h.tel ? " · " + h.tel : ""}`;
   $("sheetDel").textContent = "Supprimer"; $("sheetDel").dataset.armed = "";
-  $("sheetDel").hidden = !(h.coiffeurId === S.uid || S.role === "gerant");
+  $("sheetDel").hidden = !(h.coiffeurId === S.uid || S.role === "gerant" || S.isAdmin);
   $("sheet").hidden = false;
 }
 $("sheetSave").onclick = () => {
