@@ -36,6 +36,8 @@ p{margin:0;color:var(--soft);font-size:14px;max-width:34ch}
 .card b{font-weight:500;font-size:17px;display:block}
 .card small{font-size:13px;color:var(--soft)}
 .card .btn{padding:12px 18px;font-size:15px;flex:none}
+.links{display:flex;flex-direction:column;gap:10px;width:100%;align-items:stretch;margin-top:6px}
+.links .btn{width:100%}
 .ghost{background:rgba(255,252,248,.85);color:var(--black);box-shadow:0 0 0 1px rgba(11,6,5,.1) inset}
 </style>
 </head>
@@ -47,6 +49,11 @@ p{margin:0;color:var(--soft);font-size:14px;max-width:34ch}
   <p id="msg">Chargement…</p>
   <div class="cards" id="cards"></div>
   <button class="btn ghost" id="saveAll" hidden>Tout enregistrer</button>
+  <div class="links" id="links" hidden>
+    <a class="btn" id="lkGoogle" target="_blank" rel="noopener" hidden>★ Laisse-nous un avis Google</a>
+    <a class="btn ghost" id="lkPlanity" target="_blank" rel="noopener" hidden>Reprendre rendez-vous</a>
+    <p class="foot" id="lkNote" hidden>Ta coupe tiendra environ 4 à 6 semaines : réserve ton prochain passage.</p>
+  </div>
   <p class="foot">Tu peux aussi appuyer longuement sur une image pour l'enregistrer.</p>
 </main>
 <script>
@@ -68,7 +75,16 @@ p{margin:0;color:var(--soft);font-size:14px;max-width:34ch}
       "--horizon": "radial-gradient(120% 85% at 50% 118%,#4A4642 0%,#8C7F70 30%,#BDB2A5 48%,#E9E3DB 64%,rgba(246,243,239,0) 82%)",
       "--ground": "#F6F3EF", "--black": "#2A2826", "--creme": "#FAF8F5", "--papaye": "#8C7F70" } },
   };
-  const T = THEMES[new URLSearchParams(location.search).get("s")] || THEMES.brute;
+  const SALON = THEMES[new URLSearchParams(location.search).get("s")] ? new URLSearchParams(location.search).get("s") : "brute";
+  const T = THEMES[SALON];
+  // Google review & Planity buttons, if the salon has set them (managers enter them in the app)
+  fetch(`${SUPA_URL}/rest/v1/rpc/salon_links`, { method: "POST", headers: { apikey: "sb_publishable_cpbEX1oCiP6dRcNo_8yTxA_lfn3yPvI", "Content-Type": "application/json" }, body: JSON.stringify({ s: SALON }) })
+    .then(r => r.ok ? r.json() : []).then(rows => {
+      const r = (rows && rows[0]) || {}, ok = (u) => typeof u === "string" && /^https:\/\//.test(u);
+      if (ok(r.google_review_url)) { const a = document.getElementById("lkGoogle"); a.href = r.google_review_url; a.hidden = false; }
+      if (ok(r.planity_url)) { const a = document.getElementById("lkPlanity"); a.href = r.planity_url; a.hidden = false; document.getElementById("lkNote").hidden = false; }
+      if (ok(r.google_review_url) || ok(r.planity_url)) document.getElementById("links").hidden = false;
+    }).catch(() => {});
   for (const [k, v] of Object.entries(T.css)) document.documentElement.style.setProperty(k, v);
   document.getElementById("logo").src = T.logo; document.title = `Ton avant/après · ${T.name}`;
   const msg = document.getElementById("msg"), cards = document.getElementById("cards"), saveAll = document.getElementById("saveAll");

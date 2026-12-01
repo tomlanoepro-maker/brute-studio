@@ -217,6 +217,34 @@ a.btn{text-decoration:none}
 .addsalon summary::after{content:" +";color:var(--papaye)}
 .joinform{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .joinform input{border:1px solid var(--line);background:rgba(255,255,255,.8);padding:12px 14px;font-size:16px;border-radius:14px;min-width:0}
+.statlink{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-radius:22px;cursor:pointer;text-align:left;font:inherit;color:var(--black)}
+.statlink b{display:block;font-weight:500}
+.statlink small{color:var(--soft);font-size:13px}
+.stathero{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:16px 8px}
+.stathero b,.statkpis b{display:block;font-weight:300;font-size:34px;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stathero small,.statkpis small{font-size:12px;color:var(--soft)}
+.statcard,.statblock{padding:16px;display:flex;flex-direction:column;gap:12px}
+.statkpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 8px}
+.statkpis b{font-size:28px}
+.stath{font-size:14px;font-weight:500;margin-top:6px}
+.barlist{display:flex;flex-direction:column;gap:8px}
+.barrow{display:grid;grid-template-columns:minmax(0,38%) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.barrow.me .bname2{font-weight:700}
+.bname2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btrack{height:10px;border-radius:5px;background:rgba(11,6,5,.06);overflow:hidden}
+.bfill{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--papaye);min-width:2px}
+.bval{font-weight:500;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.cols{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:150px;align-items:end}
+.col{display:grid;grid-template-rows:auto 1fr auto;height:100%;gap:4px;text-align:center}
+.cval{font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.ctrack{display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
+.cbar{display:block;width:60%;max-width:26px;border-radius:4px 4px 0 0;background:var(--papaye)}
+.clab{font-size:11px;color:var(--soft)}
+.stattable{width:100%;border-collapse:collapse;font-size:14px}
+.stattable th{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.stattable td{padding:8px 4px;border-bottom:1px solid var(--line)}
+.stattable td.num,.stattable th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.statmix{font-size:12.5px}
 .authlogo{height:30px;width:auto;max-width:80%;display:block;margin:0 auto 6px}
 .grouplogo{height:64px;width:auto;display:block;margin:0 auto 4px}
 .salonpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -297,6 +325,7 @@ a.btn{text-decoration:none}
       <div class="list" id="homeList"></div>
       <p class="muted empty-list" id="homeEmpty">Aucune transformation pour l'instant. Appuie sur + pour commencer.</p>
     </div>
+    <button class="glass statlink" id="openStats" type="button"><span><b>Les stats du salon</b><small>Classement de l'équipe</small></span><span aria-hidden="true">→</span></button>
   </section>
 
   <!-- STEP 1 CLIENT -->
@@ -406,6 +435,18 @@ a.btn{text-decoration:none}
     <div class="row"><button class="btn ghost" id="sendBack">Retour</button><button class="btn" id="finishBtn">Terminer</button></div>
   </section>
 
+  <!-- STATS (all coiffeurs) -->
+  <section id="s-stats" class="stephead" hidden style="gap:16px">
+    <div class="stephead"><div class="eyebrow">Les stats du salon</div><h2 id="statsTitle">Salon</h2></div>
+    <div class="chips" id="statChips">
+      <button class="chip" data-p="semaine" aria-pressed="false">Cette semaine</button>
+      <button class="chip" data-p="mois" aria-pressed="true">Ce mois-ci</button>
+      <button class="chip" data-p="annee" aria-pressed="false">Cette année</button>
+    </div>
+    <div class="stephead" id="statsBody" style="gap:14px"></div>
+    <button class="btn ghost" id="statsBack">Retour</button>
+  </section>
+
   <!-- MANAGER -->
   <section id="s-manager" class="stephead" hidden style="gap:18px">
     <div class="stephead"><div class="eyebrow" id="mgrEyebrow">Espace gérant</div><h2 id="mgrTitle">Toutes les transformations</h2></div>
@@ -414,6 +455,19 @@ a.btn{text-decoration:none}
       <div class="kpi"><b id="kTotal">0</b><small>visuels</small></div>
       <div class="kpi"><b id="kPub">0</b><small>publiables</small></div>
       <div class="kpi"><b id="kTeam">0</b><small>coiffeurs</small></div>
+    </div>
+    <div class="glass statblock" id="mgrStats"></div>
+    <div class="glass statblock" id="linksCard" hidden>
+      <div class="eyebrow" id="linksTitle">Liens du salon</div>
+      <p class="muted" style="font-size:13px">Ils s'affichent sur la page que reçoit le client. Laisse vide pour masquer le bouton.</p>
+      <form id="linksForm" class="joinform" novalidate>
+        <label for="lkGoogle" class="muted" style="font-size:13px">Lien « Laisser un avis » Google</label>
+        <input id="lkGoogle" type="url" inputmode="url" autocomplete="off" placeholder="https://g.page/r/…/review">
+        <label for="lkPlanity" class="muted" style="font-size:13px">Lien de réservation Planity</label>
+        <input id="lkPlanity" type="url" inputmode="url" autocomplete="off" placeholder="https://www.planity.com/…">
+        <button class="btn small" type="submit">Enregistrer les liens</button>
+      </form>
+      <span class="sent" id="linksMsg" hidden></span>
     </div>
     <div class="chips" id="teamChips"></div>
     <div class="gallery" id="gallery"></div>
@@ -746,7 +800,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612011611";
+const APP_VERSION = "202612011622";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -762,7 +816,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 const publicUrl = (path) => `${SUPA_URL}/storage/v1/object/public/visuels/${path}`;
 
 /* ---------- navigation ---------- */
-const screens = ["auth", "home", "client", "shoot", "compose", "send", "manager"];
+const screens = ["auth", "home", "client", "shoot", "compose", "send", "manager", "stats"];
 function show(name) {
   if (name !== "shoot") stopCam();
   for (const s of screens) $("s-" + s).hidden = s !== name;
@@ -1267,7 +1321,7 @@ const fmtDate = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "2-digit",
 const fmtExp = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
 function fromRow(r) {
   return { kind: "remote", id: r.id, prenom: r.client_prenom, tel: r.client_tel, mail: r.client_mail, pub: r.consent_pub, coiffeur: r.coiffeur_name,
-    coiffeurId: r.coiffeur_id, salon: r.salon_id || "brute", date: Date.parse(r.created_at), exp: Date.parse(r.expires_at), tpl: r.template,
+    coiffeurId: r.coiffeur_id, salon: r.salon_id || "brute", date: Date.parse(r.created_at), exp: Date.parse(r.expires_at), tpl: r.template, fmt: r.format,
     img: publicUrl(r.image_path), thumb: publicUrl(r.thumb_path), paths: [r.image_path, r.thumb_path, r.image_path.replace(/\.jpg$/, "-avant.jpg"), r.image_path.replace(/\.jpg$/, "-apres.jpg")] };
 }
 function fromLocal(rec) {
@@ -1339,6 +1393,7 @@ async function renderManager(refetch = true) {
   const team = [...new Set(inSalon.map(h => h.coiffeur))].sort((a, b) => a.localeCompare(b, "fr"));
   if (teamFilter !== "Tous" && !team.includes(teamFilter)) teamFilter = "Tous";
   const list = inSalon.filter(h => teamFilter === "Tous" || h.coiffeur === teamFilter);
+  renderMgrStats(inSalon); renderLinks();
   $("kTotal").textContent = list.length; $("kPub").textContent = list.filter(h => h.pub).length; $("kTeam").textContent = team.length;
   const chips = $("teamChips"); chips.innerHTML = "";
   for (const n of ["Tous", ...team]) {
@@ -1357,6 +1412,137 @@ async function renderManager(refetch = true) {
     g.appendChild(card);
   }
 }
+/* ---------- statistics ---------- */
+const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function startOf(period) {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  if (period === "semaine") { const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day); }
+  else if (period === "mois") d.setDate(1);
+  else { d.setMonth(0, 1); }
+  return d;
+}
+// Ranked horizontal bars (one series, salon colour). Each row: name, bar, value.
+function barList(rows, highlight) {
+  const max = Math.max(1, ...rows.map(r => r.value));
+  const box = el("div", "barlist");
+  rows.forEach((r, i) => {
+    const row = el("div", "barrow" + (r.label === highlight ? " me" : ""));
+    row.title = `${r.label} : ${r.value}`;
+    const name = el("span", "bname2", `${i + 1}. ${r.label}`);
+    const track = el("span", "btrack"); const fill = el("span", "bfill"); fill.style.width = `${(r.value / max) * 100}%`; track.appendChild(fill);
+    row.append(name, track, el("b", "bval", String(r.value)));
+    box.appendChild(row);
+  });
+  return box;
+}
+// Vertical columns, one per month (one series).
+function monthColumns(items, n = 6) {
+  const now = new Date(), cols = [];
+  for (let k = n - 1; k >= 0; k--) {
+    const a = new Date(now.getFullYear(), now.getMonth() - k, 1), b = new Date(now.getFullYear(), now.getMonth() - k + 1, 1);
+    cols.push({ label: MONTHS[a.getMonth()], value: items.filter(h => h.date >= +a && h.date < +b).length });
+  }
+  const max = Math.max(1, ...cols.map(c => c.value));
+  const box = el("div", "cols");
+  for (const c of cols) {
+    const col = el("div", "col"); col.title = `${c.label} : ${c.value}`;
+    const bar = el("span", "cbar"); bar.style.height = `${Math.max(2, (c.value / max) * 100)}%`;
+    col.append(el("b", "cval", String(c.value)), el("span", "ctrack"), el("span", "clab", c.label));
+    col.querySelector(".ctrack").appendChild(bar);
+    box.appendChild(col);
+  }
+  return box;
+}
+
+/* public stats (every coiffeur): team ranking of the salon, no client data */
+let statPeriod = "mois";
+$("openStats").onclick = () => { show("stats"); renderStats(); };
+$("statsBack").onclick = () => setView(S.view === "gerant" ? "gerant" : "coiffeur");
+document.querySelectorAll("#statChips .chip").forEach(c => c.onclick = () => { statPeriod = c.dataset.p; renderStats(); });
+async function renderStats() {
+  document.querySelectorAll("#statChips .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.p === statPeriod));
+  $("statsTitle").textContent = T.name;
+  const box = $("statsBody"); box.innerHTML = ""; box.appendChild(el("p", "muted", "Chargement…"));
+  let rows = null;
+  try {
+    const { data, error } = await sb.rpc("salon_stats", { s: S.salon, since: startOf(statPeriod).toISOString() });
+    if (error) throw error;
+    rows = (data || []).map(r => ({ label: r.coiffeur, value: Number(r.total) }));
+  } catch { box.innerHTML = ""; box.appendChild(el("p", "muted", "Les statistiques ne sont pas encore activées (mise à jour Supabase à faire).")); return; }
+  box.innerHTML = "";
+  const total = rows.reduce((a, r) => a + r.value, 0), mineIdx = rows.findIndex(r => r.label === S.me), mine = mineIdx >= 0 ? rows[mineIdx].value : 0;
+  const hero = el("div", "glass stathero");
+  const h1 = el("div"); h1.append(el("b", null, String(mine)), el("small", null, "tes transformations"));
+  const h2 = el("div"); h2.append(el("b", null, mineIdx >= 0 ? `${mineIdx + 1}${mineIdx ? "e" : "er"}` : "–"), el("small", null, `sur ${rows.length} coiffeur${rows.length > 1 ? "s" : ""}`));
+  const h3 = el("div"); h3.append(el("b", null, String(total)), el("small", null, "pour le salon"));
+  hero.append(h1, h2, h3); box.appendChild(hero);
+  const card = el("div", "glass statcard"); card.appendChild(el("div", "eyebrow", "Classement de l'équipe"));
+  if (rows.length) card.appendChild(barList(rows, S.me)); else card.appendChild(el("p", "muted", "Aucune transformation sur cette période."));
+  box.appendChild(card);
+}
+
+/* manager-only stats: computed from the transformations the manager can see */
+function renderMgrStats(items) {
+  const box = $("mgrStats"); box.innerHTML = "";
+  box.appendChild(el("div", "eyebrow", "Statistiques · réservé aux gérants"));
+  const now = new Date(), m0 = +new Date(now.getFullYear(), now.getMonth(), 1), m1 = +new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const thisM = items.filter(h => h.date >= m0), lastM = items.filter(h => h.date >= m1 && h.date < m0);
+  const pubRate = thisM.length ? Math.round(thisM.filter(h => h.pub).length / thisM.length * 100) : 0;
+  const eight = items.filter(h => h.date >= Date.now() - 56 * 864e5).length;
+  const delta = lastM.length ? Math.round((thisM.length - lastM.length) / lastM.length * 100) : null;
+  const kp = el("div", "statkpis");
+  const add = (v, l) => { const d = el("div"); d.append(el("b", null, v), el("small", null, l)); kp.appendChild(d); };
+  add(String(thisM.length), "ce mois-ci");
+  add(delta === null ? "–" : `${delta > 0 ? "+" : ""}${delta} %`, "vs mois dernier");
+  add(`${pubRate} %`, "publiables");
+  add((eight / 8).toFixed(1).replace(".", ","), "par semaine (moy.)");
+  box.appendChild(kp);
+  box.appendChild(el("h3", "stath", "Transformations par mois"));
+  box.appendChild(monthColumns(items));
+  const by = {};
+  for (const h of thisM) { const c = by[h.coiffeur] = by[h.coiffeur] || { n: 0, pub: 0 }; c.n++; if (h.pub) c.pub++; }
+  box.appendChild(el("h3", "stath", "Par coiffeur · ce mois-ci"));
+  const rows = Object.entries(by).map(([k, v]) => ({ label: k, value: v.n, pub: v.pub })).sort((a, b) => b.value - a.value);
+  if (rows.length) {
+    const t = el("table", "stattable");
+    const head = el("tr"); ["Coiffeur", "Visuels", "Publiables"].forEach(x => head.appendChild(el("th", null, x))); t.appendChild(head);
+    for (const r of rows) { const tr = el("tr"); tr.append(el("td", null, r.label), el("td", "num", String(r.value)), el("td", "num", `${Math.round(r.pub / r.value * 100)} %`)); t.appendChild(tr); }
+    box.appendChild(t);
+  } else box.appendChild(el("p", "muted", "Aucune transformation ce mois-ci."));
+  if (S.isAdmin && !salonFilter) {
+    box.appendChild(el("h3", "stath", "Par salon · ce mois-ci"));
+    box.appendChild(barList(SALON_IDS.map(id => ({ label: THEMES[id].name, value: thisM.filter(h => h.salon === id).length })).sort((a, b) => b.value - a.value)));
+  }
+  const share = (f, a, b, la, lb) => { const x = thisM.filter(f).length, n = thisM.length || 1; return `${la} ${Math.round(x / n * 100)} % · ${lb} ${100 - Math.round(x / n * 100)} %`; };
+  const mix = el("p", "muted statmix");
+  mix.textContent = thisM.length ? `Formats : ${share(h => h.fmt === "9x16", 0, 0, "Story", "Post")}  ·  Modèles : ${share(h => h.tpl === "minimal", 0, 0, "Minimal", "Couleur")}` : "";
+  box.appendChild(mix);
+}
+
+/* salon links (Google review, Planity): set by the salon manager or the group admin */
+async function renderLinks() {
+  const sid = S.isAdmin ? salonFilter : S.salon, card = $("linksCard");
+  card.hidden = !sid; if (!sid) return;
+  $("linksTitle").textContent = `Liens de ${THEMES[sid].name}`;
+  $("linksMsg").hidden = true;
+  try {
+    const { data, error } = await sb.rpc("salon_links", { s: sid });
+    if (error) throw error;
+    const r = (data && data[0]) || {};
+    $("lkGoogle").value = r.google_review_url || ""; $("lkPlanity").value = r.planity_url || "";
+    $("linksForm").hidden = false;
+  } catch { $("linksForm").hidden = true; $("linksMsg").hidden = false; $("linksMsg").textContent = "Fonction pas encore activée (mise à jour Supabase à faire)."; }
+}
+$("linksForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const sid = S.isAdmin ? salonFilter : S.salon, g = $("lkGoogle").value.trim(), p = $("lkPlanity").value.trim(), msg = $("linksMsg");
+  const bad = [g, p].some(u => u && !/^https:\/\//.test(u));
+  msg.hidden = false;
+  if (bad) { msg.textContent = "Les liens doivent commencer par https://"; return; }
+  const { error } = await sb.rpc("set_salon_links", { s: sid, google: g, planity: p });
+  msg.textContent = error ? "Enregistrement impossible. Réessaie." : "Liens enregistrés. Ils apparaissent sur la page des clients.";
+};
 async function removeItem(h) {
   if (h.kind === "local") { await DB.del(h.id); return; }
   const r1 = await sb.storage.from("visuels").remove(h.paths);
