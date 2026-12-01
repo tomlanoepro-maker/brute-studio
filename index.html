@@ -137,6 +137,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:0;background:rgba(255,252,248,.7);box-shadow:0 0 0 1px var(--line) inset;padding:9px 14px;font-weight:500;font-size:14px;cursor:pointer;border-radius:999px}
 .chip[aria-pressed="true"]{background:var(--black);color:var(--creme);box-shadow:none}
+.chip.add{background:transparent;box-shadow:0 0 0 1.5px var(--papaye) inset;color:var(--accent-ink);font-weight:700}
 .preview{background:#141110;display:flex;justify-content:center;padding:16px;border-radius:30px}
 .preview canvas{max-width:100%;max-height:60vh;width:auto;height:auto;display:block;border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
 .tpls{display:grid;grid-template-columns:repeat(2,minmax(0,132px));gap:14px}
@@ -281,6 +282,11 @@ a.btn{text-decoration:none}
     <div class="glass workcard" id="workCard" hidden>
       <div class="eyebrow">Tu travailles aujourd'hui à</div>
       <div class="chips" id="workChips"></div>
+      <form id="joinForm" class="joinform" novalidate hidden>
+        <label for="joinCode" class="muted" style="font-size:13px">Entre le code coiffeur du salon (demande-le à son gérant).</label>
+        <div class="row"><input id="joinCode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code du salon"><button class="btn small" type="submit" id="joinBtn">Ajouter</button></div>
+        <span class="sent" id="joinMsg" hidden></span>
+      </form>
     </div>
     <div class="orbwrap">
       <button class="orb" id="startBtn" aria-label="Nouvelle transformation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -291,14 +297,6 @@ a.btn{text-decoration:none}
       <div class="list" id="homeList"></div>
       <p class="muted empty-list" id="homeEmpty">Aucune transformation pour l'instant. Appuie sur + pour commencer.</p>
     </div>
-    <details class="glass addsalon" id="addSalon" hidden>
-      <summary>Tu travailles aussi dans un autre salon du groupe ?</summary>
-      <form id="joinForm" class="joinform" novalidate>
-        <label for="joinCode" class="muted" style="font-size:13px">Entre le code coiffeur de ce salon (demande-le à son gérant).</label>
-        <div class="row"><input id="joinCode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code du salon"><button class="btn small" type="submit" id="joinBtn">Ajouter</button></div>
-        <span class="sent" id="joinMsg" hidden></span>
-      </form>
-    </details>
   </section>
 
   <!-- STEP 1 CLIENT -->
@@ -748,7 +746,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612011605";
+const APP_VERSION = "202612011611";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -899,8 +897,8 @@ async function loadMySalons() {
 }
 function renderWork() {
   const list = S.isAdmin ? SALON_IDS : S.mySalons;
-  $("workCard").hidden = list.length < 2;
-  $("addSalon").hidden = S.isAdmin || !S.canJoin;
+  const canAdd = !S.isAdmin && S.canJoin && list.length < SALON_IDS.length;
+  $("workCard").hidden = !(S.isAdmin || S.canJoin || list.length > 1);
   const box = $("workChips"); box.innerHTML = "";
   for (const id of list) {
     const c = document.createElement("button"); c.className = "chip"; c.type = "button"; c.textContent = THEMES[id].name;
@@ -908,6 +906,12 @@ function renderWork() {
     c.onclick = () => { applyTheme(id); renderHome(); };
     box.appendChild(c);
   }
+  if (canAdd) {
+    const add = document.createElement("button"); add.className = "chip add"; add.type = "button"; add.textContent = "+ Ajouter un salon";
+    add.setAttribute("aria-expanded", !$("joinForm").hidden);
+    add.onclick = () => { $("joinForm").hidden = !$("joinForm").hidden; add.setAttribute("aria-expanded", !$("joinForm").hidden); if (!$("joinForm").hidden) $("joinCode").focus(); };
+    box.appendChild(add);
+  } else $("joinForm").hidden = true;
 }
 $("joinForm").onsubmit = async (e) => {
   e.preventDefault();
@@ -919,7 +923,7 @@ $("joinForm").onsubmit = async (e) => {
     if (error) throw error;
     await loadMySalons();
     if (THEMES[data]) applyTheme(data);
-    $("joinCode").value = ""; $("addSalon").open = false;
+    $("joinCode").value = ""; $("joinForm").hidden = true; $("joinMsg").hidden = true;
     toast(`${T.name} ajouté à tes salons.`); renderHome();
   } catch (err) {
     const m = (err && err.message || "").toLowerCase();
