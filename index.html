@@ -20,12 +20,15 @@ body{margin:0}
 /* Layout: one iPhone-width column, Apple-like calm. Pale warm ground that melts into the BRUTE orange gradient at the bottom, frosted glass cards, pill controls, thin Monoglyphic for type, Merta reserved for the visuals. */
 @font-face{font-family:"Merta";src:url("fonts/MertaSans-Black.ttf") format("truetype");font-weight:900;font-display:block}
 @font-face{font-family:"Merta";src:url("fonts/MertaSans-ExtraBold.ttf") format("truetype");font-weight:800;font-display:block}
+@font-face{font-family:"Oswald";src:url("fonts/Oswald.ttf") format("truetype");font-weight:200 700;font-display:block}
 @font-face{font-family:"Mono";src:url("fonts/Monoglyphic-Light.otf") format("opentype");font-weight:300;font-display:swap}
 @font-face{font-family:"Mono";src:url("fonts/Monoglyphic-Medium.otf") format("opentype");font-weight:500;font-display:swap}
 @font-face{font-family:"Mono";src:url("fonts/Monoglyphic-Bold.otf") format("opentype");font-weight:700;font-display:swap}
 :root{
   --papaye:#E73F12; --rouge:#E22923; --black:#0B0605; --creme:#FFF6EC; --off:#DDDBCE;
   --ground:#F5F1EB;
+  --accent-ink:#B8300C; --accent-soft:rgba(231,63,18,.12); --cta-shadow:rgba(231,63,18,.3);
+  --horizon:radial-gradient(120% 85% at 50% 118%,#C42114 0%,#E73F12 28%,#F07A3A 46%,#F6C79A 62%,rgba(245,241,235,0) 80%);
   --glass:rgba(255,252,248,.86); --glass-line:rgba(255,255,255,.75);
   --line:rgba(11,6,5,.10); --soft:rgba(11,6,5,.55);
   --cta:linear-gradient(160deg,#F2803F 0%,#E73F12 55%,#D52A18 100%);
@@ -40,7 +43,7 @@ body{background:var(--ground);color:var(--black);font-family:var(--text);font-we
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 /* the orange horizon + grain */
 .horizon{position:fixed;inset:auto 0 0 0;height:62vh;z-index:-1;pointer-events:none;transform:translateZ(0);will-change:transform;contain:strict;
-  background:radial-gradient(120% 85% at 50% 118%,#C42114 0%,#E73F12 28%,#F07A3A 46%,#F6C79A 62%,rgba(245,241,235,0) 80%)}
+  background:var(--horizon)}
 .horizon::after{content:"";position:absolute;inset:0;opacity:.07;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}
@@ -63,7 +66,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .seg button[aria-pressed="true"]{background:var(--black);color:var(--creme)}
 
 /* buttons */
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;background:var(--cta);color:var(--creme);font-family:var(--text);font-weight:500;font-size:16px;padding:16px 20px;cursor:pointer;border-radius:999px;box-shadow:0 8px 22px rgba(231,63,18,.28),0 1px 0 rgba(255,255,255,.35) inset}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;background:var(--cta);color:var(--creme);font-family:var(--text);font-weight:500;font-size:16px;padding:16px 20px;cursor:pointer;border-radius:999px;box-shadow:0 8px 22px var(--cta-shadow),0 1px 0 rgba(255,255,255,.35) inset}
 .btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
 .btn.dark{background:var(--black);box-shadow:none}
 .btn.ghost{background:rgba(255,252,248,.7);color:var(--black);box-shadow:0 0 0 1px var(--line) inset}
@@ -82,7 +85,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .stats b{font-weight:300;font-size:24px;font-variant-numeric:tabular-nums}
 .stats small{font-size:12px;color:var(--soft)}
 .orbwrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding-block:10px}
-.orb{width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;background:var(--cta);color:var(--creme);display:grid;place-items:center;box-shadow:0 14px 34px rgba(196,33,20,.38),0 0 0 8px rgba(255,246,236,.28),0 1px 0 rgba(255,255,255,.4) inset}
+.orb{width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;background:var(--cta);color:var(--creme);display:grid;place-items:center;box-shadow:0 14px 34px var(--cta-shadow),0 0 0 8px rgba(255,246,236,.28),0 1px 0 rgba(255,255,255,.4) inset}
 .orb svg{width:34px;height:34px}
 .orbwrap span{font-weight:500;color:var(--black)}
 .listcard{padding:6px 16px}
@@ -93,7 +96,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .item b{font-weight:500;display:block}
 .item small{color:var(--soft);font-size:12.5px}
 .pill{font-size:11.5px;font-weight:500;padding:4px 9px;border-radius:999px;white-space:nowrap}
-.pill.pub{background:rgba(231,63,18,.12);color:#B8300C}
+.pill.pub{background:var(--accent-soft);color:var(--accent-ink)}
 .pill.priv{background:rgba(11,6,5,.07);color:var(--soft)}
 .pill.ex{background:rgba(11,6,5,.07);color:var(--soft)}
 
@@ -157,7 +160,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sms .from{font-weight:700;font-size:13px}
 .sms .bubble{background:#fff;padding:10px 13px;border-radius:18px 18px 18px 5px;max-width:92%;color:#111}
 .sms .bubble u{color:var(--papaye);text-decoration:none;word-break:break-all}
-.sent{font-weight:500;color:#B8300C;font-size:13px}
+.sent{font-weight:500;color:var(--accent-ink);font-size:13px}
 
 /* manager */
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:16px 8px}
@@ -198,9 +201,10 @@ a.btn{text-decoration:none}
 .camctl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:4px 2px}
 .camctl .btn.small{align-self:center;justify-self:start;width:auto}
 .camsel{justify-self:end;max-width:100%;min-width:0;appearance:none;-webkit-appearance:none;border:0;border-radius:999px;background:rgba(255,246,236,.1);box-shadow:0 0 0 1px rgba(255,246,236,.18) inset;color:var(--creme);font:inherit;font-weight:500;font-size:14px;padding:11px 14px;text-overflow:ellipsis}
-.shutter{width:76px;height:76px;border-radius:50%;border:4px solid var(--creme);background:var(--cta);cursor:pointer;box-shadow:0 0 0 4px rgba(255,246,236,.15),0 10px 24px rgba(231,63,18,.4)}
+.shutter{width:76px;height:76px;border-radius:50%;border:4px solid var(--creme);background:var(--cta);cursor:pointer;box-shadow:0 0 0 4px rgba(255,246,236,.15),0 10px 24px var(--cta-shadow)}
 .shutter:active{transform:scale(.94)}
 .editctl{display:flex;flex-direction:column;gap:12px}
+.authlogo{height:30px;width:auto;max-width:80%;display:block;margin:0 auto 6px}
 .retake{border:0;background:none;color:rgba(255,246,236,.7);font:inherit;font-weight:500;font-size:14px;padding:6px;cursor:pointer;align-self:center;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
@@ -209,7 +213,7 @@ a.btn{text-decoration:none}
 <div class="horizon" aria-hidden="true"></div>
 <div class="app">
   <div class="top glass">
-    <img src="img/logo-noir.webp" alt="BRUTE coiffure masculine">
+    <img id="topLogo" src="img/logo-noir.webp" alt="Logo du salon">
     <div class="seg" role="group" aria-label="Espace">
       <button id="roleC" aria-pressed="true">Coiffeur</button>
       <button id="roleG" aria-pressed="false" hidden>Gérant</button>
@@ -218,7 +222,7 @@ a.btn{text-decoration:none}
 
   <!-- AUTH -->
   <section id="s-auth" class="stephead" hidden style="gap:18px;padding-top:18px">
-    <div class="homehead"><p class="place">Studio BRUTE</p><p class="muted">Photos avant/après du salon</p></div>
+    <div class="homehead"><img id="authLogo" class="authlogo" src="img/logo-noir.webp" alt=""><p class="muted">Photos avant/après du salon</p></div>
     <form id="authForm" class="glass namecard" novalidate>
       <h2 id="authTitle" style="font-size:30px">Connexion</h2>
       <div class="field"><label for="aUser">Nom</label><input id="aUser" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Ex. Tom"></div>
@@ -237,7 +241,7 @@ a.btn{text-decoration:none}
   <!-- HOME -->
   <section id="s-home" class="stephead" hidden style="gap:18px">
     <div class="homehead">
-      <p class="place">Studio BRUTE</p>
+      <p class="place" id="homePlace">Studio BRUTE</p>
       <p class="muted" id="today"></p>
     </div>
     <div class="big"><b id="weekCount">0</b><span class="muted">transformations cette semaine</span></div>
@@ -264,7 +268,7 @@ a.btn{text-decoration:none}
     <div class="field"><label for="cTel">Téléphone (pour le SMS)</label><input id="cTel" type="tel" inputmode="tel" placeholder="06 12 34 56 78"></div>
     <div class="field"><label for="cMail">E-mail (facultatif)</label><input id="cMail" type="email" inputmode="email" placeholder="mathis@exemple.fr"></div>
     <label class="check glass" for="okPhoto"><input type="checkbox" id="okPhoto"><span><b>Le client accepte d'être photographié</b><br><span class="muted">et de recevoir son avant/après. Obligatoire.</span></span></label>
-    <label class="check glass" for="okPub"><input type="checkbox" id="okPub"><span><b>BRUTE peut publier le visuel</b><br><span class="muted">Instagram, site, vitrine. Facultatif.</span></span></label>
+    <label class="check glass" for="okPub"><input type="checkbox" id="okPub"><span><b><span class="bname">BRUTE</span> peut publier le visuel</b><br><span class="muted">Instagram, site, vitrine. Facultatif.</span></span></label>
     <p class="note">Photos gardées 1 an puis supprimées automatiquement. Le client peut demander leur suppression à tout moment.</p>
     <div class="row"><button class="btn ghost" data-go="home">Annuler</button><button class="btn" id="toAvant" disabled>Photo avant</button></div>
   </section>
@@ -279,11 +283,11 @@ a.btn{text-decoration:none}
         <canvas id="ghostCv" class="ghost" width="450" height="600" hidden></canvas>
         <svg viewBox="0 0 900 1200" aria-hidden="true">
           <ellipse cx="450" cy="500" rx="135" ry="175" fill="none" stroke="#FFF6EC" stroke-width="4" stroke-dasharray="14 12" opacity=".85"/>
-          <line x1="0" y1="480" x2="900" y2="480" stroke="#E73F12" stroke-width="4"/>
+          <line x1="0" y1="480" x2="900" y2="480" style="stroke:var(--papaye)" stroke-width="4"/>
           <line x1="450" y1="0" x2="450" y2="1200" stroke="#FFF6EC" stroke-width="2" opacity=".35"/>
-          <circle cx="402" cy="480" r="12" fill="none" stroke="#E73F12" stroke-width="4"/>
-          <circle cx="498" cy="480" r="12" fill="none" stroke="#E73F12" stroke-width="4"/>
-          <text x="20" y="464" fill="#E73F12" font-family="Mono, sans-serif" font-weight="700" font-size="30">YEUX</text>
+          <circle cx="402" cy="480" r="12" fill="none" style="stroke:var(--papaye)" stroke-width="4"/>
+          <circle cx="498" cy="480" r="12" fill="none" style="stroke:var(--papaye)" stroke-width="4"/>
+          <text x="20" y="464" style="fill:var(--papaye)" font-family="Mono, sans-serif" font-weight="700" font-size="30">YEUX</text>
         </svg>
         <div class="empty" id="frameEmpty" hidden><b>Caméra indisponible</b><span id="camErr">Autorise l'appareil photo pour Safari (Réglages, Safari, Appareil photo), ou utilise la galerie.</span></div>
       </div>
@@ -317,7 +321,7 @@ a.btn{text-decoration:none}
       </div>
     </div>
     <div class="stephead"><div class="eyebrow">Modèle</div><div class="tpls" id="tpls"></div></div>
-    <div class="toggle glass"><span><b style="font-weight:500">Grain BRUTE</b><br><span class="muted" style="font-size:13px">Filtre appliqué automatiquement</span></span><button class="switch" id="grainSw" role="switch" aria-checked="true" aria-label="Grain BRUTE"></button></div>
+    <div class="toggle glass"><span><b style="font-weight:500">Grain <span class="bname">BRUTE</span></b><br><span class="muted" style="font-size:13px">Filtre appliqué automatiquement</span></span><button class="switch" id="grainSw" role="switch" aria-checked="true" aria-label="Grain BRUTE"></button></div>
     <div class="row"><button class="btn ghost" id="composeBack">Retour</button><button class="btn" id="toSend">Envoyer</button></div>
   </section>
 
@@ -403,6 +407,30 @@ const TEMPLATES = [
   { id: "minimal", name: "Minimal" },
 ];
 const C = { papaye: "#E73F12", off: "#DDDBCE", black: "#0B0605", creme: "#FFF6EC" };
+// One app, several salons: each salon has its own identity (colours, logos, type) chosen from the account's salon.
+const THEMES = {
+  brute: {
+    name: "BRUTE", file: "BRUTE", signature: "BRUTE · coiffure masculine",
+    colors: { papaye: "#E73F12", off: "#DDDBCE", black: "#0B0605", creme: "#FFF6EC" }, rgb: "231,63,18", minimalBg: "#F5F1EB",
+    css: { "--papaye": "#E73F12", "--ground": "#F5F1EB", "--black": "#0B0605", "--creme": "#FFF6EC",
+      "--cta": "linear-gradient(160deg,#F2803F 0%,#E73F12 55%,#D52A18 100%)", "--cta-shadow": "rgba(231,63,18,.3)",
+      "--accent-ink": "#B8300C", "--accent-soft": "rgba(231,63,18,.12)",
+      "--horizon": "radial-gradient(120% 85% at 50% 118%,#C42114 0%,#E73F12 28%,#F07A3A 46%,#F6C79A 62%,rgba(245,241,235,0) 80%)" },
+    img: { bg: "img/degrade-solaire.webp", logoLight: "img/logo-creme.webp", logoDark: "img/logo-noir.webp" },
+    icon: "img/icon-180.png", font: (s) => `900 ${s}px Merta, "Arial Black", sans-serif`, word: "BRUTE ",
+  },
+  bombarbier: {
+    name: "Le Bombarbier", file: "LeBombarbier", signature: "Le Bombarbier",
+    colors: { papaye: "#826B5A", off: "#EFE7DC", black: "#1D1A18", creme: "#FFFDF7" }, rgb: "110,88,73", minimalBg: "#FBF8F2",
+    css: { "--papaye": "#826B5A", "--ground": "#FBF8F2", "--black": "#1D1A18", "--creme": "#FFFDF7",
+      "--cta": "linear-gradient(160deg,#A38A76 0%,#826B5A 55%,#6A5546 100%)", "--cta-shadow": "rgba(110,88,73,.3)",
+      "--accent-ink": "#6A5546", "--accent-soft": "rgba(130,107,90,.14)",
+      "--horizon": "radial-gradient(120% 85% at 50% 118%,#5E4A3C 0%,#826B5A 30%,#B9A28C 48%,#E9DDCD 64%,rgba(251,248,242,0) 82%)" },
+    img: { bg: "img/bombarbier/degrade.webp", logoLight: "img/bombarbier/logo-light.png", logoDark: "img/bombarbier/logo-dark.png", emblem: "img/bombarbier/jaguar-brown.png" },
+    icon: "img/bombarbier/icon-180.png", font: (s) => `600 ${s}px Oswald, "Arial Narrow", sans-serif`, word: "LE BOMBARBIER ",
+  },
+};
+let T = THEMES.brute;
 const $ = (id) => document.getElementById(id);
 
 const S = {
@@ -414,17 +442,33 @@ const S = {
 /* ---------- assets ---------- */
 const IMG = {};
 function loadImg(src) { return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+const TIMG = {};
 const ready = Promise.all([
-  loadImg("img/degrade-solaire.webp").then(i => IMG.solaire = i),
-  loadImg("img/degrade-orange.webp").then(i => IMG.orange = i),
-  loadImg("img/logo-creme.webp").then(i => IMG.logoCreme = i),
-  loadImg("img/logo-orange.webp").then(i => IMG.logoOrange = i),
-  loadImg("img/logo-noir.webp").then(i => IMG.logoNoir = i),
+  ...Object.entries(THEMES).flatMap(([id, th]) => Object.entries(th.img).map(([k, src]) => loadImg(src).then(i => { (TIMG[id] = TIMG[id] || {})[k] = i; }))),
+  document.fonts ? document.fonts.load('600 60px "Oswald"').catch(() => {}) : null,
   document.fonts ? Promise.all([
     document.fonts.load('900 60px "Merta"'), document.fonts.load('800 60px "Merta"'),
     document.fonts.load('300 20px "Mono"'), document.fonts.load('500 20px "Mono"'), document.fonts.load('700 20px "Mono"'),
   ]).catch(() => {}) : Promise.resolve(),
 ]);
+
+function applyTheme(id) {
+  S.salon = THEMES[id] ? id : "brute"; T = THEMES[S.salon];
+  Object.assign(C, T.colors);
+  const im = TIMG[S.salon] || {};
+  IMG.solaire = im.bg; IMG.logoCreme = im.logoLight; IMG.logoNoir = im.logoDark; IMG.emblem = im.emblem || null;
+  const root = document.documentElement.style;
+  for (const [k, v] of Object.entries(T.css)) root.setProperty(k, v);
+  document.querySelectorAll(".bname").forEach(e => e.textContent = T.name);
+  $("topLogo").src = T.img.logoDark; $("authLogo").src = T.img.logoDark;
+  $("homePlace").textContent = T.name;
+  document.title = `${T.name} · Studio`;
+  document.querySelector('link[rel="apple-touch-icon"]').href = T.icon;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = T.name;
+  document.querySelector('meta[name="theme-color"]').content = T.css["--ground"];
+  try { localStorage.setItem("brute-salon", S.salon); } catch {}
+}
+const LAR = () => IMG.logoCreme ? IMG.logoCreme.width / IMG.logoCreme.height : 3.726;
 
 /* ---------- random ---------- */
 function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
@@ -536,7 +580,7 @@ function cover(ctx, src, x, y, w, h, focus = .42) {
 function bgCover(ctx, img, W, H) { if (!img) return; const s = Math.max(W / img.width, H / img.height); ctx.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s); }
 function logo(ctx, img, cx, y, w) { if (!img) return 0; const h = w * img.height / img.width; ctx.drawImage(img, cx - w / 2, y, w, h); return h; }
 function tag(ctx, text, x, y, bg, fg, size = 40, anchor = "left") {
-  ctx.font = `900 ${size}px Merta, "Arial Black", sans-serif`; ctx.textBaseline = "alphabetic";
+  ctx.font = T.font(size); ctx.textBaseline = "alphabetic";
   const tw = ctx.measureText(text).width, px = size * .42, h = size * 1.22, w = tw + px * 2;
   const x0 = anchor === "right" ? x - w : x;
   ctx.fillStyle = bg; ctx.fillRect(x0, y, w, h); ctx.fillStyle = fg; ctx.fillText(text, x0 + px, y + size * .98);
@@ -546,8 +590,12 @@ function pair(x, y, w, h, gap, vertical) {
                   : [[x, y, (w - gap) / 2, h], [x + (w + gap) / 2, y, (w - gap) / 2, h]];
 }
 function pattern(ctx, W, H, size, color) {
-  ctx.fillStyle = color; ctx.font = `900 ${size}px Merta, "Arial Black", sans-serif`; ctx.textBaseline = "alphabetic";
-  const word = "BRUTE ", ww = ctx.measureText(word).width, step = size * .93;
+  if (IMG.emblem) { // salons with an emblem: one large, faded emblem instead of the word pattern
+    const e = IMG.emblem, w = W * 1.15, h = w * e.height / e.width;
+    ctx.save(); ctx.globalAlpha = .22; ctx.drawImage(e, (W - w) / 2 + W * .08, (H - h) / 2, w, h); ctx.restore(); return;
+  }
+  ctx.fillStyle = color; ctx.font = T.font(size); ctx.textBaseline = "alphabetic";
+  const word = T.word, ww = ctx.measureText(word).width, step = size * .93;
   let row = 0;
   for (let y = size * .85; y < H + size; y += step, row++) {
     for (let x = -((row * .34) % 1) * ww; x < W; x += ww) ctx.fillText(word, x, y);
@@ -587,23 +635,23 @@ function compose(cv, fmt, tpl, A, B, opts = {}) {
     tag(ctx, "AVANT", R[0][0] + 20, R[0][1] + 20, C.off, C.papaye, tall ? 44 : 36);
     tag(ctx, "APRÈS", R[1][0] + 20, R[1][1] + 20, C.papaye, C.creme, tall ? 44 : 36);
     ctx.fillStyle = C.papaye; ctx.fillRect(0, H - band, W, band);
-    const lw = tall ? 520 : 380; logo(ctx, IMG.logoCreme, W / 2, H - band / 2 - (lw / 3.726) / 2, lw);
+    const lw = tall ? 520 : 380; logo(ctx, IMG.logoCreme, W / 2, H - band / 2 - (lw / LAR()) / 2, lw);
   }
   else if (tpl === "plein") {
     cover(ctx, B, 0, 0, W, H, tall ? .36 : .40);
     const g = ctx.createLinearGradient(0, H * .5, 0, H);
-    g.addColorStop(0, "rgba(231,63,18,0)"); g.addColorStop(.55, "rgba(231,63,18,.55)"); g.addColorStop(1, "rgba(231,63,18,.95)");
+    g.addColorStop(0, `rgba(${T.rgb},0)`); g.addColorStop(.55, `rgba(${T.rgb},.55)`); g.addColorStop(1, `rgba(${T.rgb},.95)`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const iw = tall ? 370 : 290, ih = iw * 4 / 3;
     ctx.fillStyle = C.off; ctx.fillRect(m - 10, m - 10, iw + 20, ih + 20);
     cover(ctx, A, m, m, iw, ih);
     tag(ctx, "AVANT", m, m + ih + 10, C.black, C.creme, tall ? 38 : 32);
     tag(ctx, "APRÈS", W - m, m, C.papaye, C.creme, tall ? 46 : 38, "right");
-    const lw = tall ? 640 : 470; logo(ctx, IMG.logoCreme, W / 2, H - m - lw / 3.726 - (tall ? 30 : 0), lw);
+    const lw = tall ? 640 : 470; logo(ctx, IMG.logoCreme, W / 2, H - m - lw / LAR() - (tall ? 30 : 0), lw);
   }
   else if (tpl === "minimal") {
     // Ultra minimal: plain cream ground, two clean photos, tiny lowercase labels, small black logo.
-    ctx.fillStyle = "#F5F1EB"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = T.minimalBg; ctx.fillRect(0, 0, W, H);
     const mm = tall ? 96 : 80, lab = tall ? 30 : 26, foot = tall ? 210 : 150, gap = tall ? 86 : 28;
     const R = pair(mm, mm, W - 2 * mm, H - mm - foot - lab * 2, gap, tall);
     ctx.font = `300 ${lab}px Mono, "Helvetica Neue", Arial, sans-serif`; ctx.fillStyle = C.black; ctx.textBaseline = "alphabetic";
@@ -611,7 +659,7 @@ function compose(cv, fmt, tpl, A, B, opts = {}) {
       cover(ctx, i ? B : A, ...rc);
       ctx.fillText(i ? "après" : "avant", rc[0], rc[1] + rc[3] + lab * 1.6);
     });
-    const lw = tall ? 230 : 180; logo(ctx, IMG.logoNoir, W / 2, H - foot / 2 - (lw / 3.726) / 2 + (tall ? 10 : 6), lw);
+    const lw = tall ? 230 : 180; logo(ctx, IMG.logoNoir, W / 2, H - foot / 2 - (lw / LAR()) / 2 + (tall ? 10 : 6), lw);
   }
   else if (tpl === "split") {
     const band = tall ? 170 : 140;
@@ -619,14 +667,14 @@ function compose(cv, fmt, tpl, A, B, opts = {}) {
       const h = (H - band) / 2;
       cover(ctx, A, 0, 0, W, h); cover(ctx, B, 0, h + band, W, h);
       ctx.fillStyle = C.papaye; ctx.fillRect(0, h, W, band);
-      logo(ctx, IMG.logoCreme, W / 2, h + band / 2 - 440 / 3.726 / 2, 440);
+      logo(ctx, IMG.logoCreme, W / 2, h + band / 2 - 440 / LAR() / 2, 440);
       tag(ctx, "AVANT", m, m, C.black, C.creme, 46);
       tag(ctx, "APRÈS", m, H - m - 56, C.papaye, C.creme, 46);
     } else {
       const w = (W - 14) / 2, h = H - band;
       cover(ctx, A, 0, 0, w, h); cover(ctx, B, w + 14, 0, w, h);
       ctx.fillStyle = C.papaye; ctx.fillRect(w, 0, 14, h); ctx.fillRect(0, h, W, band);
-      logo(ctx, IMG.logoCreme, W / 2, h + band / 2 - 400 / 3.726 / 2, 400);
+      logo(ctx, IMG.logoCreme, W / 2, h + band / 2 - 400 / LAR() / 2, 400);
       tag(ctx, "AVANT", m - 20, m - 20, C.black, C.creme, 36);
       tag(ctx, "APRÈS", w + 14 + m - 20, m - 20, C.papaye, C.creme, 36);
     }
@@ -641,7 +689,7 @@ function composeStory(cv, tpl, P, after, opts = {}) {
   cv.width = Math.round(W * k); cv.height = Math.round(H * k);
   const ctx = cv.getContext("2d"); ctx.setTransform(k, 0, 0, k, 0, 0);
   if (tpl === "minimal") {
-    ctx.fillStyle = "#F5F1EB"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = T.minimalBg; ctx.fillRect(0, 0, W, H);
     const m = 96, rc = [m, m + 40, W - 2 * m, H - 2 * m - 300];
     cover(ctx, P, ...rc);
     ctx.font = '300 36px Mono, "Helvetica Neue", Arial, sans-serif'; ctx.fillStyle = C.black; ctx.textBaseline = "alphabetic";
@@ -650,10 +698,10 @@ function composeStory(cv, tpl, P, after, opts = {}) {
   } else {
     cover(ctx, P, 0, 0, W, H, .40);
     const g = ctx.createLinearGradient(0, H * .62, 0, H);
-    g.addColorStop(0, "rgba(231,63,18,0)"); g.addColorStop(.6, "rgba(231,63,18,.5)"); g.addColorStop(1, "rgba(231,63,18,.92)");
+    g.addColorStop(0, `rgba(${T.rgb},0)`); g.addColorStop(.6, `rgba(${T.rgb},.5)`); g.addColorStop(1, `rgba(${T.rgb},.92)`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     tag(ctx, after ? "APRÈS" : "AVANT", 64, 150, after ? C.papaye : C.black, C.creme, 52);
-    logo(ctx, IMG.logoCreme, W / 2, H - 120 - 560 / 3.726, 560);
+    logo(ctx, IMG.logoCreme, W / 2, H - 120 - 560 / LAR(), 560);
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (opts.grain !== false) grainPass(ctx, cv.width, cv.height, 26, after ? 11 : 10);
@@ -774,7 +822,7 @@ $("authForm").onsubmit = async (e) => {
       if (error) throw error;
     } else {
       const data = { username: slug(name), display_name: name };
-      if (authMode === "gerant") data.gerant_code = code; else data.salon_code = code;
+      data.code = code; if (authMode === "gerant") data.gerant_code = code; else data.salon_code = code;
       const { data: res, error } = await sb.auth.signUp({ email: emailFor(name), password: pass, options: { data } });
       if (error) throw error;
       if (!res.session) { authError("Compte créé, mais la confirmation par e-mail est encore activée dans Supabase. Désactive-la, puis connecte-toi."); return; }
@@ -792,9 +840,10 @@ $("authForm").onsubmit = async (e) => {
 };
 async function loadProfile(session) {
   S.uid = session.user.id;
-  const { data, error } = await sb.from("profiles").select("display_name, role").eq("id", S.uid).maybeSingle();
-  if (error || !data) { S.me = session.user.user_metadata?.display_name || "Coiffeur"; S.role = "coiffeur"; }
-  else { S.me = data.display_name; S.role = data.role; }
+  const { data, error } = await sb.from("profiles").select("*").eq("id", S.uid).maybeSingle();
+  if (error || !data) { S.me = session.user.user_metadata?.display_name || "Coiffeur"; S.role = "coiffeur"; S.hasSalonCol = false; }
+  else { S.me = data.display_name; S.role = data.role; S.hasSalonCol = "salon_id" in data; }
+  applyTheme(data && data.salon_id || "brute");
   $("roleG").hidden = S.role !== "gerant";
 }
 let booted = false;
@@ -986,7 +1035,7 @@ async function upload(rec) {
   }
   if (r.error) throw r.error;
   r = await sb.from("transformations").upsert({
-    id: rec.uuid, coiffeur_id: S.uid, coiffeur_name: rec.coiffeur,
+    id: rec.uuid, coiffeur_id: S.uid, coiffeur_name: rec.coiffeur, ...(S.hasSalonCol ? { salon_id: rec.salon || S.salon } : {}),
     client_prenom: rec.prenom, client_tel: rec.tel || null, client_mail: rec.mail || null,
     consent_photo: true, consent_pub: !!rec.pub, format: rec.fmt, template: rec.tpl,
     image_path: base + ".jpg", thumb_path: base + "-mini.jpg",
@@ -1014,16 +1063,16 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) sync
 /* ---------- step 5: send ---------- */
 let current = null;
 const digits = (t) => (t || "").replace(/[^\d+]/g, "");
-const linkFor = (rec) => `${APP_URL}v.html?c=${rec.key.slice(0, 6)}#${rec.owner}/${rec.key}`;
+const linkFor = (rec) => `${APP_URL}v.html?c=${rec.key.slice(0, 6)}&s=${rec.salon || S.salon}#${rec.owner}/${rec.key}`;
 function defaultMsg(rec, withLink) {
   return withLink
-    ? `Salut ${rec.prenom} ! Voici ton avant/après chez BRUTE (le visuel et tes photos brutes) : ${linkFor(rec)}\nMerci pour ta confiance, à très vite.\nBRUTE · coiffure masculine`
-    : `Salut ${rec.prenom} ! Voici ton avant/après chez BRUTE. Merci pour ta confiance, à très vite.\nBRUTE · coiffure masculine`;
+    ? `Salut ${rec.prenom} ! Voici ton avant/après chez ${T.name} (le visuel et tes photos brutes) : ${linkFor(rec)}\nMerci pour ta confiance, à très vite.\n${T.signature}`
+    : `Salut ${rec.prenom} ! Voici ton avant/après chez ${T.name}. Merci pour ta confiance, à très vite.\n${T.signature}`;
 }
 function refreshLinks() {
   const msg = $("msgText").value, c = current;
   $("smsMain").href = `sms:${digits(c.tel)}&body=${encodeURIComponent(msg)}`;
-  $("mailLink").href = `mailto:${c.mail}?subject=${encodeURIComponent("Ton avant/après BRUTE")}&body=${encodeURIComponent(msg)}`;
+  $("mailLink").href = `mailto:${c.mail}?subject=${encodeURIComponent(`Ton avant/après ${T.name}`)}&body=${encodeURIComponent(msg)}`;
 }
 $("msgText").oninput = refreshLinks;
 function setSendState(saved) {
@@ -1057,7 +1106,7 @@ $("toSend").onclick = async () => {
     stories.b = await toBlob(composeStory(sc, S.tpl, B, true, { grain: S.grain }), "image/jpeg", .92);
     const prev = current && current.id === S.recId ? current : null;
     current = { v: 2, id: S.recId, uuid: prev ? prev.uuid : uuid(), key: prev ? prev.key : rnd(12), owner: S.uid,
-      ...S.client, coiffeur: S.me, date: prev ? prev.date : Date.now(), fmt: S.fmt, tpl: S.tpl, png, jpg, thumb, rawA, rawB };
+      ...S.client, salon: S.salon, coiffeur: S.me, date: prev ? prev.date : Date.now(), fmt: S.fmt, tpl: S.tpl, png, jpg, thumb, rawA, rawB };
     urls.delete(current.id);
     await DB.put(current);
     btn.textContent = "Sauvegarde…";
@@ -1092,7 +1141,7 @@ $("copyTel").onclick = () => copyText(current.tel, "Numéro");
 $("copyMail").onclick = () => copyText(current.mail, "Adresse");
 function fileFrom(blob, prenom, date) {
   const ext = blob.type === "image/png" ? "png" : "jpg";
-  const name = `BRUTE-${(prenom || "client").normalize("NFD").replace(/[^\w-]/g, "")}-${new Date(date).toISOString().slice(0, 10)}.${ext}`;
+  const name = `${T.file}-${(prenom || "client").normalize("NFD").replace(/[^\w-]/g, "")}-${new Date(date).toISOString().slice(0, 10)}.${ext}`;
   return new File([blob], name, { type: blob.type || "image/jpeg" });
 }
 function canShareFile(f) { try { return !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch { return false; } }
@@ -1113,7 +1162,7 @@ $("shareBtn").onclick = () => shareBlob(current.png, current.prenom, current.dat
 let stories = null;
 $("storyBtn").onclick = async () => {
   const msg = $("storyMsg"), say = (t) => { msg.hidden = false; msg.textContent = t; };
-  const base = `BRUTE-${(current.prenom || "client").normalize("NFD").replace(/[^\w-]/g, "")}`;
+  const base = `${T.file}-${(current.prenom || "client").normalize("NFD").replace(/[^\w-]/g, "")}`;
   const files = [new File([stories.a], `${base}-1-avant.jpg`, { type: "image/jpeg" }), new File([stories.b], `${base}-2-apres.jpg`, { type: "image/jpeg" })];
   let ok = false; try { ok = !!(navigator.canShare && navigator.canShare({ files })); } catch {}
   if (ok) {
@@ -1244,6 +1293,9 @@ $("sheet").onclick = (e) => { if (e.target.id === "sheet") $("sheet").hidden = t
 /* ---------- boot ---------- */
 setAuthMode("login");
 ready.then(async () => {
+  let start = new URLSearchParams(location.search).get("salon");
+  if (!start) { try { start = localStorage.getItem("brute-salon"); } catch {} }
+  applyTheme(start || "brute");
   if (!sb) { show("auth"); authError("Le serveur ne répond pas. Vérifie ta connexion puis recharge l'appli."); return; }
   sb.auth.onAuthStateChange((_evt, session) => { setTimeout(() => onSession(session), 0); });
   const { data } = await sb.auth.getSession();
