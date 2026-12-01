@@ -209,6 +209,13 @@ a.btn{text-decoration:none}
 .salonbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:18px;background:var(--glass);border:1px solid var(--glass-line)}
 .salonbar label{font-weight:500;font-size:13px;color:var(--soft)}
 .salonbar select{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-weight:500;font-size:17px;color:var(--black);-webkit-appearance:none;appearance:none;padding:4px 0}
+.workcard{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.addsalon{padding:14px 16px}
+.addsalon summary{cursor:pointer;font-weight:500;font-size:14px;list-style:none}
+.addsalon summary::-webkit-details-marker{display:none}
+.addsalon summary::after{content:" +";color:var(--papaye)}
+.joinform{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.joinform input{border:1px solid var(--line);background:rgba(255,255,255,.8);padding:12px 14px;font-size:16px;border-radius:14px;min-width:0}
 .authlogo{height:30px;width:auto;max-width:80%;display:block;margin:0 auto 6px}
 .grouplogo{height:64px;width:auto;display:block;margin:0 auto 4px}
 .salonpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -271,6 +278,10 @@ a.btn{text-decoration:none}
       <div><b id="hPriv">0</b><small>privées</small></div>
       <button type="button" id="meBtn" class="mebtn"><b id="meName">?</b><small id="meSub">se déconnecter</small></button>
     </div>
+    <div class="glass workcard" id="workCard" hidden>
+      <div class="eyebrow">Tu travailles aujourd'hui à</div>
+      <div class="chips" id="workChips"></div>
+    </div>
     <div class="orbwrap">
       <button class="orb" id="startBtn" aria-label="Nouvelle transformation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <span>Nouvelle transformation</span>
@@ -280,6 +291,14 @@ a.btn{text-decoration:none}
       <div class="list" id="homeList"></div>
       <p class="muted empty-list" id="homeEmpty">Aucune transformation pour l'instant. Appuie sur + pour commencer.</p>
     </div>
+    <details class="glass addsalon" id="addSalon" hidden>
+      <summary>Tu travailles aussi dans un autre salon du groupe ?</summary>
+      <form id="joinForm" class="joinform" novalidate>
+        <label for="joinCode" class="muted" style="font-size:13px">Entre le code coiffeur de ce salon (demande-le à son gérant).</label>
+        <div class="row"><input id="joinCode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code du salon"><button class="btn small" type="submit" id="joinBtn">Ajouter</button></div>
+        <span class="sent" id="joinMsg" hidden></span>
+      </form>
+    </details>
   </section>
 
   <!-- STEP 1 CLIENT -->
@@ -729,7 +748,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612011544";
+const APP_VERSION = "202612011605";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -859,14 +878,54 @@ async function loadProfile(session) {
   else { S.me = data.display_name; S.role = data.role; S.hasSalonCol = "salon_id" in data; }
   const picked = S.salon;
   S.isAdmin = S.role === "admin";
-  if (S.isAdmin) applyTheme(picked);
+  S.home = data && data.salon_id || "brute";
+  await loadMySalons();
+  if (S.isAdmin || S.mySalons.includes(picked)) applyTheme(picked);
   else {
-    applyTheme(data && data.salon_id || "brute");
+    applyTheme(S.home);
     if (picked !== S.salon) toast(`Ton compte est rattaché à ${T.name}.`);
   }
   $("roleG").hidden = !(S.role === "gerant" || S.isAdmin);
-  $("roleG").textContent = S.isAdmin ? "Groupe" : "Gérant";
+  $("roleG").textContent = S.isAdmin ? "Tous les salons" : "Gérant";
 }
+// Salons where this account works: its home salon plus the ones added with a code.
+async function loadMySalons() {
+  S.mySalons = [S.home]; S.canJoin = false;
+  if (!S.hasSalonCol) return;
+  const { data, error } = await sb.from("member_salons").select("salon_id").eq("user_id", S.uid);
+  if (error) return; // table not created yet
+  S.canJoin = true;
+  S.mySalons = [...new Set([S.home, ...(Array.isArray(data) ? data : []).map(r => r.salon_id)])].filter(id => THEMES[id]);
+}
+function renderWork() {
+  const list = S.isAdmin ? SALON_IDS : S.mySalons;
+  $("workCard").hidden = list.length < 2;
+  $("addSalon").hidden = S.isAdmin || !S.canJoin;
+  const box = $("workChips"); box.innerHTML = "";
+  for (const id of list) {
+    const c = document.createElement("button"); c.className = "chip"; c.type = "button"; c.textContent = THEMES[id].name;
+    c.setAttribute("aria-pressed", id === S.salon);
+    c.onclick = () => { applyTheme(id); renderHome(); };
+    box.appendChild(c);
+  }
+}
+$("joinForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const code = $("joinCode").value.trim().toUpperCase(), msg = $("joinMsg"), say = (t) => { msg.hidden = false; msg.textContent = t; };
+  if (!code) { say("Entre le code du salon."); return; }
+  $("joinBtn").disabled = true;
+  try {
+    const { data, error } = await sb.rpc("join_salon", { code });
+    if (error) throw error;
+    await loadMySalons();
+    if (THEMES[data]) applyTheme(data);
+    $("joinCode").value = ""; $("addSalon").open = false;
+    toast(`${T.name} ajouté à tes salons.`); renderHome();
+  } catch (err) {
+    const m = (err && err.message || "").toLowerCase();
+    say(m.includes("code incorrect") ? "Code incorrect. Vérifie-le auprès du gérant du salon." : m.includes("fetch") ? "Pas de connexion internet. Réessaie." : "Impossible d'ajouter ce salon pour l'instant.");
+  } finally { $("joinBtn").disabled = false; }
+};
 let booted = false;
 async function onSession(session) {
   if (!session) { S.uid = null; booted = false; setAuthMode("login"); show("auth"); return; }
@@ -1229,6 +1288,7 @@ function pillFor(h) {
   p.className = "pill " + (h.pub ? "pub" : "priv"); p.textContent = h.pub ? "Publiable" : "Privé"; return p;
 }
 async function renderHome() {
+  renderWork();
   $("meName").textContent = S.me || "?";
   $("today").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   let mine = [];
@@ -1242,7 +1302,7 @@ async function renderHome() {
     const row = document.createElement("div"); row.className = "item"; row.tabIndex = 0; row.setAttribute("role", "button");
     const img = document.createElement("img"); img.src = h.thumb; img.alt = ""; img.loading = "lazy";
     const info = document.createElement("div"); const b = document.createElement("b"); b.textContent = h.prenom;
-    const sm = document.createElement("small"); sm.textContent = `${fmtDate(h.date)} · ${h.tel || h.mail || "sans contact"}`;
+    const sm = document.createElement("small"); sm.textContent = `${(S.mySalons || []).length > 1 || S.isAdmin ? (THEMES[h.salon] || THEMES.brute).name + " · " : ""}${fmtDate(h.date)} · ${h.tel || h.mail || "sans contact"}`;
     info.append(b, sm);
     row.append(img, info, pillFor(h)); row.onclick = () => openSheet(h);
     row.onkeydown = (e) => { if (e.key === "Enter") openSheet(h); };
