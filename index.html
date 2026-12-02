@@ -800,7 +800,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612011622";
+const APP_VERSION = "202612021208";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -1524,7 +1524,7 @@ function renderMgrStats(items) {
 async function renderLinks() {
   const sid = S.isAdmin ? salonFilter : S.salon, card = $("linksCard");
   card.hidden = !sid; if (!sid) return;
-  $("linksTitle").textContent = `Liens de ${THEMES[sid].name}`;
+  $("linksTitle").textContent = `Liens du salon · ${THEMES[sid].name}`;
   $("linksMsg").hidden = true;
   try {
     const { data, error } = await sb.rpc("salon_links", { s: sid });
