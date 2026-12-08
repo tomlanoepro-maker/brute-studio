@@ -741,47 +741,46 @@ function logoFit(ctx, img, cx, y, maxW, maxH) {
   const k = Math.min(maxW / img.width, maxH / img.height), w = img.width * k, h = img.height * k;
   ctx.drawImage(img, cx - w / 2, y, w, h); return h;
 }
-// Emblem layout (Le Bombarbier): solid salon colour, the emblem very large in the upper part, wordmark on top,
-// the two photos side by side underneath so the emblem stays visible.
-function composeEmblem(ctx, W, H, fmt, A, B) {
-  const tall = fmt === "9x16";
-  ctx.fillStyle = T.ground || C.papaye; ctx.fillRect(0, 0, W, H);
-  const side = tall ? 80 : 70, gap = tall ? 24 : 20, pw = (W - 2 * side - gap) / 2;
-  const ph = tall ? pw * 4 / 3 : Math.min(pw * 1.15, H * .46), py = H - (tall ? 90 : 60) - ph;
-  const e = IMG.emblem;
-  if (e) {
-    const ew = tall ? W * 1.12 : W * .86, eh = ew * e.height / e.width, ey = tall ? 150 : 110;
-    ctx.save(); ctx.globalAlpha = .34; ctx.drawImage(e, (W - ew) / 2 + ew * .04, ey, ew, eh); ctx.restore();
-  }
-  logoFit(ctx, IMG.logoCreme, W / 2, tall ? 90 : 46, tall ? 620 : 470, tall ? 120 : 90);
-  const R = [[side, py, pw, ph], [side + pw + gap, py, pw, ph]];
-  cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]);
-  const ts = tall ? 40 : 34;
-  tag(ctx, "AVANT", R[0][0] + 18, R[0][1] + R[0][3] - ts * 1.22 - 18, T.tagBefore[0], T.tagBefore[1], ts);
-  tag(ctx, "APRÈS", R[1][0] + 18, R[1][1] + R[1][3] - ts * 1.22 - 18, T.tagAfter[0], T.tagAfter[1], ts);
-}
-// One photo of a haircut (no before/after), same two looks as the before/after visuals.
-function composeSingle(ctx, W, H, fmt, tpl, P) {
-  const tall = fmt === "9x16";
-  if (tpl === "minimal") {
-    ctx.fillStyle = T.minimalBg; ctx.fillRect(0, 0, W, H);
-    const m = tall ? 96 : 80, foot = tall ? 230 : 160;
-    cover(ctx, P, m, m, W - 2 * m, H - m - foot, .40);
-    const mw = tall ? 260 : 210, mh = tall ? 66 : 54;
-    const lh = Math.min(mh, mw * (IMG.logoNoir ? IMG.logoNoir.height / IMG.logoNoir.width : .27));
-    logoFit(ctx, IMG.logoNoir, W / 2, H - foot / 2 - lh / 2, mw, mh);
-    return;
-  }
-  const emb = T.style === "emblem";
-  if (emb) {
+// Shared layout for the "Couleur" and "Minimal" looks: the photos take almost the whole visual.
+// A thin band holds the salon logo (top for Couleur, bottom for Minimal); thin even margins; no frames.
+function salonGround(ctx, W, H) {
+  if (T.style === "emblem") {
     ctx.fillStyle = T.ground || C.papaye; ctx.fillRect(0, 0, W, H);
     const e = IMG.emblem;
-    if (e) { const ew = W * 1.15, eh = ew * e.height / e.width; ctx.save(); ctx.globalAlpha = .3; ctx.drawImage(e, (W - ew) / 2 + ew * .04, (H - eh) / 2, ew, eh); ctx.restore(); }
+    if (e) { const ew = W * 1.25, eh = ew * e.height / e.width; ctx.save(); ctx.globalAlpha = .3; ctx.drawImage(e, (W - ew) / 2 + ew * .05, -eh * .12, ew, eh); ctx.restore(); }
   } else bgCover(ctx, IMG.solaire, W, H);
-  const side = tall ? 64 : 54, ly = tall ? 90 : 48;
-  const lh = logoFit(ctx, IMG.logoCreme, W / 2, ly, tall ? 600 : 440, tall ? 150 : 100);
-  const top = ly + lh + (tall ? 60 : 34), rc = [side, top, W - 2 * side, H - top - side];
-  cover(ctx, P, ...rc, .40);
+}
+function photoArea(fmt, logoAtTop) {
+  const [W, H] = FORMATS[fmt], tall = fmt === "9x16";
+  const m = tall ? 40 : 32, band = tall ? 150 : 104;
+  return logoAtTop ? { x: m, y: band, w: W - 2 * m, h: H - band - m, band, m } : { x: m, y: m, w: W - 2 * m, h: H - band - m, band, m };
+}
+function labelIn(ctx, rc, text, i, tall) { // small label inside each photo, bottom-left
+  const ts = tall ? 34 : 28, t = i ? T.tagAfter : T.tagBefore;
+  tag(ctx, text, rc[0] + 20, rc[1] + rc[3] - ts * 1.22 - 20, t[0], t[1], ts);
+}
+function composeColor(ctx, W, H, fmt, A, B) {
+  const tall = fmt === "9x16", a = photoArea(fmt, true);
+  salonGround(ctx, W, H);
+  logoFit(ctx, IMG.logoCreme, W / 2, a.band * .22, tall ? 420 : 340, a.band * .56);
+  if (!A) { cover(ctx, B, a.x, a.y, a.w, a.h, .40); return; }
+  const R = pair(a.x, a.y, a.w, a.h, tall ? 10 : 8, tall);
+  cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]);
+  labelIn(ctx, R[0], "AVANT", 0, tall); labelIn(ctx, R[1], "APRÈS", 1, tall);
+}
+function composeMinimal(ctx, W, H, fmt, A, B) {
+  const tall = fmt === "9x16", a = photoArea(fmt, false);
+  ctx.fillStyle = T.minimalBg; ctx.fillRect(0, 0, W, H);
+  const mh = a.band * .42, img = IMG.logoNoir;
+  const lh = Math.min(mh, (tall ? 240 : 200) * (img ? img.height / img.width : .27));
+  logoFit(ctx, img, W / 2, H - a.band / 2 - lh / 2, tall ? 240 : 200, mh);
+  if (!A) { cover(ctx, B, a.x, a.y, a.w, a.h, .40); return; }
+  const R = pair(a.x, a.y, a.w, a.h, tall ? 10 : 8, tall);
+  cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]);
+  ctx.font = `500 ${tall ? 32 : 26}px Mono, "Helvetica Neue", Arial, sans-serif`; ctx.textBaseline = "alphabetic";
+  ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 8; ctx.fillStyle = "#fff";
+  R.forEach((rc, i) => ctx.fillText(i ? "après" : "avant", rc[0] + 24, rc[1] + rc[3] - 26));
+  ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
 }
 // "Photo": almost black & white, full bleed, no frame, only the salon's small logo at the bottom.
 function desaturate(ctx, keep = .12) {
@@ -824,32 +823,10 @@ function compose(cv, fmt, tpl, A, B, opts = {}) {
   ctx.fillStyle = C.black; ctx.fillRect(0, 0, W, H);
   if (tpl.replace(/^photo-/, "") === "photo") {
     composePhoto(ctx, W, H, fmt, A, B, k);
-  } else if (!A) {
-    composeSingle(ctx, W, H, fmt, tpl.replace(/^photo-/, ""), B);
-  } else if (tpl === "minimal") {
-    // Ultra minimal: plain light ground, two clean photos, tiny lowercase labels, small dark logo.
-    ctx.fillStyle = T.minimalBg; ctx.fillRect(0, 0, W, H);
-    const mm = tall ? 96 : 80, lab = tall ? 30 : 26, foot = tall ? 210 : 150, gap = tall ? 86 : 28;
-    const R = pair(mm, mm, W - 2 * mm, H - mm - foot - lab * 2, gap, tall);
-    ctx.font = `300 ${lab}px Mono, "Helvetica Neue", Arial, sans-serif`; ctx.fillStyle = C.black; ctx.textBaseline = "alphabetic";
-    R.forEach((rc, i) => { cover(ctx, i ? B : A, ...rc); ctx.fillText(i ? "après" : "avant", rc[0], rc[1] + rc[3] + lab * 1.6); });
-    const mw = tall ? 250 : 200, mh = tall ? 64 : 52;
-    const lh = Math.min(mh, mw * (IMG.logoNoir ? IMG.logoNoir.height / IMG.logoNoir.width : .27));
-    logoFit(ctx, IMG.logoNoir, W / 2, H - foot / 2 - lh / 2 + (tall ? 10 : 6), mw, mh);
-  } else if (T.style === "emblem") {
-    composeEmblem(ctx, W, H, fmt, A, B);
+  } else if (tpl.replace(/^photo-/, "") === "minimal") {
+    composeMinimal(ctx, W, H, fmt, A, B);
   } else {
-    // "Couleur": the salon's gradient, logo on top, the two photos below.
-    bgCover(ctx, IMG.solaire, W, H);
-    const m = tall ? 64 : 54, side = m;
-    const ly = tall ? m + 30 : m - 6, maxW = tall ? 600 : (sq ? 380 : 430), maxH = tall ? 170 : 110;
-    const lh = logoFit(ctx, IMG.logoCreme, W / 2, ly, maxW, maxH);
-    const top = ly + lh + (tall ? 64 : 34), bottom = H - m;
-    const R = pair(side, top, W - 2 * side, bottom - top, 18, tall);
-    cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]);
-    const ts = tall ? 46 : 38;
-    tag(ctx, "AVANT", R[0][0] + 22, R[0][1] + R[0][3] - 82, T.tagBefore[0], T.tagBefore[1], ts);
-    tag(ctx, "APRÈS", R[1][0] + 22, R[1][1] + R[1][3] - 82, T.tagAfter[0], T.tagAfter[1], ts);
+    composeColor(ctx, W, H, fmt, A, B);
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (opts.grain !== false) grainPass(ctx, cv.width, cv.height, 26, 9);
@@ -894,7 +871,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612081648";
+const APP_VERSION = "202612081654";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
