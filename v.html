@@ -52,6 +52,7 @@ p{margin:0;color:var(--soft);font-size:14px;max-width:34ch}
   <div class="links" id="links" hidden>
     <a class="btn" id="lkGoogle" target="_blank" rel="noopener" hidden>★ Laisse-nous un avis Google</a>
     <a class="btn ghost" id="lkPlanity" target="_blank" rel="noopener" hidden>Reprendre rendez-vous</a>
+    <a class="btn ghost" id="lkInsta" target="_blank" rel="noopener" hidden>Suis-nous sur Instagram</a>
     <p class="foot" id="lkNote" hidden>Ta coupe tiendra environ 4 à 6 semaines : réserve ton prochain passage.</p>
   </div>
   <p class="foot">Tu peux aussi appuyer longuement sur une image pour l'enregistrer.</p>
@@ -85,7 +86,8 @@ p{margin:0;color:var(--soft);font-size:14px;max-width:34ch}
       const r = (rows && rows[0]) || {}, ok = (u) => typeof u === "string" && /^https:\/\//.test(u);
       if (ok(r.google_review_url)) { const a = document.getElementById("lkGoogle"); a.href = r.google_review_url; a.hidden = false; }
       if (ok(r.planity_url)) { const a = document.getElementById("lkPlanity"); a.href = r.planity_url; a.hidden = false; document.getElementById("lkNote").hidden = false; }
-      if (ok(r.google_review_url) || ok(r.planity_url)) document.getElementById("links").hidden = false;
+      if (ok(r.instagram_url)) { const a = document.getElementById("lkInsta"); a.href = r.instagram_url; a.hidden = false; }
+      if (ok(r.google_review_url) || ok(r.planity_url) || ok(r.instagram_url)) document.getElementById("links").hidden = false;
     }).catch(() => {});
   for (const [k, v] of Object.entries(T.css)) document.documentElement.style.setProperty(k, v);
   document.getElementById("logo").src = T.logo; document.title = `Ton avant/après · ${T.name}`;
@@ -97,7 +99,14 @@ p{margin:0;color:var(--soft);font-size:14px;max-width:34ch}
     { url: base + "-apres.jpg", name: `${T.file}-photo-${PHOTO ? "coupe" : "apres"}.jpg`, title: PHOTO ? "La photo" : "Photo après", sub: "Ta nouvelle coupe, sans cadre" },
     { url: base + "-avant.jpg", name: `${T.file}-photo-avant.jpg`, title: "Photo avant", sub: "La photo d'avant, sans cadre" },
   ];
+  // anonymous usage counts for the salon (opened, saved, clicked) — no personal data
+  const logEv = (k) => { try { fetch(`${SUPA_URL}/rest/v1/rpc/log_event`, { method: "POST", keepalive: true, headers: { apikey: "sb_publishable_cpbEX1oCiP6dRcNo_8yTxA_lfn3yPvI", "Content-Type": "application/json" }, body: JSON.stringify({ p: path, k }) }).catch(() => {}); } catch {} };
+  logEv("open");
+  document.getElementById("lkGoogle").addEventListener("click", () => logEv("google"));
+  document.getElementById("lkPlanity").addEventListener("click", () => logEv("planity"));
+  document.getElementById("lkInsta").addEventListener("click", () => logEv("instagram"));
   async function share(list) {
+    logEv("save");
     const files = list.map(it => new File([it.blob], it.name, { type: "image/jpeg" }));
     try { if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files }); return; } }
     catch (e) { if (e && e.name === "AbortError") return; }

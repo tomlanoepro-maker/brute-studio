@@ -304,6 +304,36 @@ img{transition:opacity .35s var(--ease)}
 .stattable td{padding:8px 4px;border-bottom:1px solid var(--line)}
 .stattable td.num,.stattable th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 .statmix{font-size:12.5px}
+.memberlist{display:flex;flex-direction:column}
+.member{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.member:last-child{border-bottom:0}
+.member > div:first-child{min-width:0;flex:1}
+.member b{display:block;font-weight:500}
+.member b.code{font-family:Menlo,Consolas,monospace;letter-spacing:.03em}
+.member small{font-size:12.5px;color:var(--soft)}
+.memberacts{display:flex;gap:6px}
+.chip.danger{color:#A3261A}
+.pwform{display:flex;gap:8px;width:100%}
+.pwform input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;padding:10px 12px;font-size:16px;border-radius:12px}
+.goal{display:flex;flex-direction:column;gap:6px}
+.goaltop{display:flex;justify-content:space-between;font-size:14px}
+.goaltop b{font-weight:500;font-variant-numeric:tabular-nums}
+.goaltrack{height:10px;border-radius:5px;background:rgba(11,6,5,.07);overflow:hidden}
+.goalfill{display:block;height:100%;background:var(--cta);border-radius:5px;transition:width 1s var(--ease)}
+.goalok{color:var(--accent-ink);font-weight:500}
+.clienthist{padding:14px 16px;display:flex;flex-direction:column;gap:10px;animation:rise .4s var(--ease) both}
+.clienthist b{font-weight:500}
+.histrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.histrow figure{margin:0;flex:none;width:74px;display:flex;flex-direction:column;gap:3px}
+.histrow img{width:74px;height:74px;object-fit:cover;border-radius:12px;background:rgba(11,6,5,.08)}
+.histrow figcaption{font-size:11px;color:var(--soft);line-height:1.25}
+.installcard{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:25;max-width:440px;margin:0 auto;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start;padding:14px;border-radius:24px;background:rgba(255,253,250,.97);box-shadow:0 18px 40px rgba(0,0,0,.18),0 0 0 1px var(--line) inset;animation:toastIn .5s var(--spring) both}
+.installcard img{border-radius:12px;display:block}
+.installtxt b{display:block;font-weight:700;font-size:15px}
+.installtxt p{margin:3px 0 0;font-size:13.5px;color:var(--soft);line-height:1.4}
+.installtxt .ic{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin:0 2px}
+.installacts{grid-column:1 / -1;display:flex;gap:8px;justify-content:flex-end}
+.installacts .btn{width:auto}
 .authlogo{height:30px;width:auto;max-width:80%;display:block;margin:0 auto 6px}
 .grouplogo{height:64px;width:auto;display:block;margin:0 auto 4px}
 .salonpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -407,6 +437,7 @@ img{transition:opacity .35s var(--ease)}
     <label class="check glass" for="okAnon" id="anonRow" hidden><input type="checkbox" id="okAnon"><span><b>Le client n'est pas reconnaissable</b><br><span class="muted">Photo de dos, de la nuque, du dégradé… Pas besoin de prénom ni d'accord.</span></span></label>
     <div class="field"><label for="cPrenom">Prénom du client</label><input id="cPrenom" autocomplete="off" autocapitalize="words" placeholder="Ex. Mathis"></div>
     <div class="field"><label for="cTel">Téléphone (pour le SMS)</label><input id="cTel" type="tel" inputmode="tel" placeholder="06 12 34 56 78"></div>
+    <div class="glass clienthist" id="clientHist" hidden></div>
     <div class="field"><label for="cMail">E-mail (facultatif)</label><input id="cMail" type="email" inputmode="email" placeholder="mathis@exemple.fr"></div>
     <label class="check glass" for="okPhoto" id="consentRow"><input type="checkbox" id="okPhoto"><span><b>Le client accepte d'être photographié</b><br><span class="muted">et de recevoir son avant/après. Obligatoire.</span></span></label>
     <label class="check glass" for="okPub" id="pubRow"><input type="checkbox" id="okPub"><span><b><span class="bname">BRUTE</span> peut publier le visuel</b><br><span class="muted">Instagram, site, vitrine. Facultatif.</span></span></label>
@@ -442,6 +473,7 @@ img{transition:opacity .35s var(--ease)}
       <div class="editctl" id="editCtl" hidden>
         <div class="tools"><label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="3" step="0.01" value="1"></div>
         <button class="btn" id="nextInline">Photo suivante</button>
+        <button class="btn ghost" id="addShot" hidden>+ Ajouter une photo</button>
         <button class="retake" id="retakeBtn">Reprendre la photo</button>
       </div>
       <div class="row" style="justify-content:center"><button class="btn ghost small" id="ghostBtn" hidden aria-pressed="true" style="align-self:center">Avant visible</button></div>
@@ -532,6 +564,16 @@ img{transition:opacity .35s var(--ease)}
       <div class="kpi"><b id="kTeam">0</b><small>coiffeurs</small></div>
     </div>
     <div class="glass statblock" id="mgrStats"></div>
+    <div class="glass statblock" id="actBlock"></div>
+    <div class="glass statblock" id="teamCard" hidden>
+      <div class="eyebrow" id="teamTitle">L'équipe</div>
+      <div id="teamList" class="memberlist"></div>
+    </div>
+    <div class="glass statblock" id="codesCard" hidden>
+      <div class="eyebrow">Codes des salons · admin</div>
+      <p class="muted" style="font-size:13px">« Changer » crée un nouveau code : l'ancien ne permet plus de créer de compte. Les comptes existants ne sont pas touchés.</p>
+      <div id="codesList" class="memberlist"></div>
+    </div>
     <div class="glass statblock" id="linksCard" hidden>
       <div class="eyebrow" id="linksTitle">Liens du salon</div>
       <p class="muted" style="font-size:13px">Ils s'affichent sur la page que reçoit le client. Laisse vide pour masquer le bouton.</p>
@@ -540,7 +582,13 @@ img{transition:opacity .35s var(--ease)}
         <input id="lkGoogle" type="url" inputmode="url" autocomplete="off" placeholder="https://g.page/r/…/review">
         <label for="lkPlanity" class="muted" style="font-size:13px">Lien de réservation Planity</label>
         <input id="lkPlanity" type="url" inputmode="url" autocomplete="off" placeholder="https://www.planity.com/…">
-        <button class="btn small" type="submit">Enregistrer les liens</button>
+        <div class="lkx joinform" style="margin-top:0">
+          <label for="lkInsta" class="muted" style="font-size:13px">Lien Instagram du salon</label>
+          <input id="lkInsta" type="url" inputmode="url" autocomplete="off" placeholder="https://www.instagram.com/…">
+          <label for="lkGoal" class="muted" style="font-size:13px">Objectif de photos par mois</label>
+          <input id="lkGoal" type="number" inputmode="numeric" min="0" max="10000" placeholder="Ex. 40">
+        </div>
+        <button class="btn small" type="submit">Enregistrer</button>
       </form>
       <span class="sent" id="linksMsg" hidden></span>
     </div>
@@ -552,6 +600,17 @@ img{transition:opacity .35s var(--ease)}
 </div>
 
 <div class="toast" id="toast" hidden role="status"></div>
+<div class="installcard" id="installCard" hidden role="dialog" aria-labelledby="installTitle">
+  <img src="img/groupe/icon-180.png" alt="" width="52" height="52">
+  <div class="installtxt">
+    <b id="installTitle">Installe l'appli sur ton téléphone</b>
+    <p id="installHow"></p>
+  </div>
+  <div class="installacts">
+    <button class="btn small" id="installBtn" hidden>Installer</button>
+    <button class="btn small ghost" id="installLater">Plus tard</button>
+  </div>
+</div>
 <div class="sheet" id="sheet" hidden>
   <img id="sheetImg" alt="Visuel avant/après">
   <p id="sheetTxt"></p>
@@ -796,6 +855,17 @@ function salonGround(ctx, W, H) {
     if (e) { const ew = W * 1.25, eh = ew * e.height / e.width; ctx.save(); ctx.globalAlpha = .3; ctx.drawImage(e, (W - ew) / 2 + ew * .05, -eh * .12, ew, eh); ctx.restore(); }
   } else bgCover(ctx, IMG.solaire, W, H);
 }
+// One to three photos of a haircut in one area (1: full, 2: pair, 3: one large + two small)
+function gridRects(x, y, w, h, n, tall, gap) {
+  if (n <= 1) return [[x, y, w, h]];
+  if (n === 2) return pair(x, y, w, h, gap, tall);
+  if (tall) { const h1 = (h - gap) * .56, h2 = h - gap - h1, w2 = (w - gap) / 2; return [[x, y, w, h1], [x, y + h1 + gap, w2, h2], [x + w2 + gap, y + h1 + gap, w2, h2]]; }
+  const w1 = (w - gap) * .56, w2 = w - gap - w1, h2 = (h - gap) / 2; return [[x, y, w1, h], [x + w1 + gap, y, w2, h2], [x + w1 + gap, y + h2 + gap, w2, h2]];
+}
+function drawShots(ctx, B, x, y, w, h, tall, gap) {
+  const L = (Array.isArray(B) ? B : [B]).filter(Boolean).slice(0, 3), R = gridRects(x, y, w, h, L.length, tall, gap);
+  L.forEach((p, i) => cover(ctx, p, ...R[i], .40)); return R;
+}
 function photoArea(fmt, logoAtTop) {
   const [W, H] = FORMATS[fmt], tall = fmt === "9x16";
   const m = tall ? 40 : 32, band = tall ? 150 : 104;
@@ -809,7 +879,7 @@ function composeColor(ctx, W, H, fmt, A, B) {
   const tall = fmt === "9x16", a = photoArea(fmt, true);
   salonGround(ctx, W, H);
   logoFit(ctx, IMG.logoCreme, W / 2, a.band * .22, tall ? 420 : 340, a.band * .56);
-  if (!A) { cover(ctx, B, a.x, a.y, a.w, a.h, .40); return; }
+  if (!A) { drawShots(ctx, B, a.x, a.y, a.w, a.h, tall, tall ? 10 : 8); return; }
   const R = pair(a.x, a.y, a.w, a.h, tall ? 10 : 8, tall);
   cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]);
   labelIn(ctx, R[0], "AVANT", 0, tall); labelIn(ctx, R[1], "APRÈS", 1, tall);
@@ -820,7 +890,7 @@ function composeMinimal(ctx, W, H, fmt, A, B) {
   const mh = a.band * .42, img = IMG.logoNoir;
   const lh = Math.min(mh, (tall ? 240 : 200) * (img ? img.height / img.width : .27));
   logoFit(ctx, img, W / 2, H - a.band / 2 - lh / 2, tall ? 240 : 200, mh);
-  if (!A) { cover(ctx, B, a.x, a.y, a.w, a.h, .40); return; }
+  if (!A) { drawShots(ctx, B, a.x, a.y, a.w, a.h, tall, tall ? 10 : 8); return; }
   const R = pair(a.x, a.y, a.w, a.h, tall ? 10 : 8, tall);
   cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]);
   ctx.font = `500 ${tall ? 32 : 26}px Mono, "Helvetica Neue", Arial, sans-serif`; ctx.textBaseline = "alphabetic";
@@ -850,7 +920,7 @@ function composePhoto(ctx, W, H, fmt, A, B, k) {
   const tall = fmt === "9x16", gap = 6;
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
   let R;
-  if (!A) { cover(ctx, B, 0, 0, W, H, .40); }
+  if (!A) { drawShots(ctx, B, 0, 0, W, H, tall, gap); }
   else { R = pair(0, 0, W, H, gap, tall); cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]); }
   if (R) {
     ctx.font = `500 ${tall ? 40 : 34}px Mono, "Helvetica Neue", Arial, sans-serif`; ctx.textBaseline = "alphabetic";
@@ -917,7 +987,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612081702";
+const APP_VERSION = "202612081711";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -1146,8 +1216,9 @@ $("startBtn").onclick = () => show("mode");
 document.querySelectorAll("#s-mode .modecard").forEach(b => b.onclick = () => startFlow(b.dataset.mode));
 function startFlow(mode) {
   S.mode = mode;
-  S.client = {}; S.avant = S.apres = null; S.recId = "tx-" + Date.now().toString(36) + rnd(3);
+  S.client = {}; S.avant = S.apres = S.x1 = S.x2 = null; S.recId = "tx-" + Date.now().toString(36) + rnd(3);
   for (const id of ["cPrenom", "cTel", "cMail"]) $(id).value = "";
+  $("clientHist").hidden = true; histFor = "";
   $("okPhoto").checked = false; $("okPub").checked = false; $("okAnon").checked = false;
   $("anonRow").hidden = S.mode !== "photo"; applyAnon();
   $("toAvant").textContent = S.mode === "photo" ? "Prendre la photo" : "Photo avant";
@@ -1162,6 +1233,33 @@ function applyAnon() {
   validClient();
 }
 function validClient() { $("toAvant").disabled = !(anon() || ($("okPhoto").checked && $("cPrenom").value.trim())); }
+// Client file: previous visits found by phone number
+let histTimer = null, histFor = "";
+$("cTel").addEventListener("input", () => {
+  clearTimeout(histTimer);
+  const d = $("cTel").value.replace(/\D/g, "");
+  if (d.length < 9) { $("clientHist").hidden = true; histFor = ""; return; }
+  histTimer = setTimeout(() => clientHistory(d), 350);
+});
+async function clientHistory(d) {
+  if (histFor === d || !sb) return; histFor = d;
+  const box = $("clientHist");
+  let rows = [];
+  try { const { data, error } = await sb.rpc("client_history", { tel: d }); if (error) throw error; rows = data || []; } catch { box.hidden = true; return; }
+  if (histFor !== d) return;
+  box.innerHTML = "";
+  if (!rows.length) { box.hidden = true; return; }
+  const last = rows[0], name = rows.find(r => r.client_prenom && r.client_prenom !== "Photo de coupe");
+  const head = el("div"); head.append(el("b", null, `Client déjà venu · ${rows.length} photo${rows.length > 1 ? "s" : ""}`),
+    el("small", "muted", ` · dernière le ${fmtDate(Date.parse(last.created_at))} par ${last.coiffeur_name}${last.salon_id !== S.salon ? " (" + (THEMES[last.salon_id] || THEMES.brute).name + ")" : ""}`));
+  const row = el("div", "histrow");
+  for (const r of rows.slice(0, 10)) {
+    const f = el("figure"), im = el("img"); im.src = publicUrl(r.thumb_path); im.alt = ""; im.loading = "lazy";
+    f.append(im, el("figcaption", null, `${fmtDate(Date.parse(r.created_at))} · ${r.coiffeur_name}`)); row.appendChild(f);
+  }
+  box.append(head, row); box.hidden = false;
+  if (name && !$("cPrenom").value.trim()) { $("cPrenom").value = name.client_prenom; validClient(); }
+}
 $("okPhoto").onchange = validClient; $("cPrenom").oninput = validClient; $("okAnon").onchange = applyAnon;
 $("toAvant").onclick = () => {
   // not recognisable: no consent needed, the photo can be published
@@ -1178,7 +1276,8 @@ function openShoot(which) {
   const ph = S.mode === "photo";
   steps($("shootSteps"), flowStep(av ? 2 : 3));
   $("shootEyebrow").textContent = `Étape ${flowStep(av ? 2 : 3)} sur ${FLOW_TOTAL()}`;
-  $("shootTitle").textContent = ph ? "Ta coupe" : av ? "Photo avant" : "Photo après";
+  const idx = SHOT_KEYS.indexOf(which);
+  $("shootTitle").textContent = ph ? (idx > 0 ? `Ta coupe · photo ${idx + 1}` : "Ta coupe") : av ? "Photo avant" : "Photo après";
   $("ghostBtn").hidden = true;
   ghostCv.hidden = true; // only the face guide, not the before photo
   $("faceGuide").style.display = ph ? "none" : ""; // haircut photo: free framing, no guide
@@ -1257,7 +1356,9 @@ function drawFrame() {
     ? (S.mode === "photo" ? "Cadre la coupe comme tu veux (face, profil, nuque), puis appuie sur le bouton." : av ? "Place le client : les yeux sur la ligne orange, le visage dans l'ovale. Puis appuie sur le bouton." : "Même cadrage que la photo avant : les yeux sur la ligne orange, le visage dans l'ovale. Puis appuie sur le bouton.")
     : "Ajuste si besoin : glisse pour déplacer, pince ou utilise le curseur pour zoomer.";
   $("shootNext").disabled = !p; $("zoom").disabled = !p;
-  $("nextInline").textContent = av ? "Photo suivante : l'après" : "Voir le visuel";
+  $("nextInline").textContent = av && S.mode !== "photo" ? "Photo suivante : l'après" : "Voir le visuel";
+  const nextKey = SHOT_KEYS.find(k => !S[k]);
+  $("addShot").hidden = !(S.mode === "photo" && p && nextKey);
   if (p && !drawFrame._shown) { drawFrame._shown = true; requestAnimationFrame(() => $("nextInline").scrollIntoView({ block: "nearest", behavior: "smooth" })); }
   if (!p) drawFrame._shown = false;
   fctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1291,7 +1392,13 @@ frame.addEventListener("pointermove", (e) => {
 });
 const up = (e) => { pts.delete(e.pointerId); last = null; };
 frame.addEventListener("pointerup", up); frame.addEventListener("pointercancel", up);
-$("shootBack").onclick = () => (S.which === "avant" || S.mode === "photo") ? show("client") : openShoot("avant");
+const SHOT_KEYS = ["apres", "x1", "x2"]; // photo de coupe: up to 3 photos
+const shotList = () => SHOT_KEYS.map(k => S[k]).filter(Boolean);
+$("addShot").onclick = () => { const k = SHOT_KEYS.find(k => !S[k]); if (k) openShoot(k); };
+$("shootBack").onclick = () => {
+  if (S.mode === "photo") { const i = SHOT_KEYS.indexOf(S.which); if (i > 0) { if (!S[S.which]) S[S.which] = null; openShoot(SHOT_KEYS[i - 1]); } else show("client"); return; }
+  S.which === "avant" ? show("client") : openShoot("avant");
+};
 $("shootNext").onclick = () => (S.which === "avant" && S.mode !== "photo") ? openShoot("apres") : openCompose();
 
 /* ---------- step 4: compose ---------- */
@@ -1309,7 +1416,7 @@ function buildTplPicker() {
 buildTplPicker();
 function refreshCompose() {
   const pv = document.querySelector("#s-compose .preview"); if (pv) { pv.classList.remove("swap"); void pv.offsetWidth; pv.classList.add("swap"); }
-  const A = S.mode === "photo" ? null : frameOf(S.avant), B = frameOf(S.apres);
+  const A = S.mode === "photo" ? null : frameOf(S.avant), B = S.mode === "photo" ? shotList().map(frameOf) : frameOf(S.apres);
   compose($("outCv"), S.fmt, S.tpl, A, B, { grain: S.grain, scale: .5 });
   document.querySelectorAll(".tpl").forEach(b => b.setAttribute("aria-pressed", b.dataset.tpl === S.tpl));
   document.querySelectorAll("#fmtChips .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.fmt === S.fmt));
@@ -1327,7 +1434,7 @@ function frameOf(p) {
 }
 $("bwSw").onclick = () => { S.bw = !S.bw; $("bwSw").setAttribute("aria-checked", S.bw); refreshCompose(); };
 $("grainSw").onclick = () => { S.grain = !S.grain; $("grainSw").setAttribute("aria-checked", S.grain); refreshCompose(); };
-$("composeBack").onclick = () => openShoot("apres");
+$("composeBack").onclick = () => openShoot(S.mode === "photo" ? (SHOT_KEYS.filter(k => S[k]).pop() || "apres") : "apres");
 
 /* ---------- upload ---------- */
 async function upload(rec) {
@@ -1400,7 +1507,7 @@ $("toSend").onclick = async () => {
   let saved = false;
   try {
     const ph = S.mode === "photo";
-    const A = ph ? null : frameOf(S.avant), B = frameOf(S.apres);
+    const A = ph ? null : frameOf(S.avant), B = ph ? shotList().map(frameOf) : frameOf(S.apres);
     const cv = document.createElement("canvas");
     compose(cv, S.fmt, S.tpl, A, B, { grain: S.grain });
     const png = await toBlob(cv, "image/png");
@@ -1569,7 +1676,7 @@ async function renderManager(refetch = true) {
   const team = [...new Set(inSalon.map(h => h.coiffeur))].sort((a, b) => a.localeCompare(b, "fr"));
   if (teamFilter !== "Tous" && !team.includes(teamFilter)) teamFilter = "Tous";
   const list = inSalon.filter(h => teamFilter === "Tous" || h.coiffeur === teamFilter);
-  renderMgrStats(inSalon); renderLinks();
+  renderMgrStats(inSalon); renderLinks(); renderActivity(inSalon); renderTeam(); renderCodes();
   countUp($("kTotal"), list.length); countUp($("kPub"), list.filter(h => h.pub).length); countUp($("kTeam"), team.length);
   const chips = $("teamChips"); chips.innerHTML = "";
   for (const n of ["Tous", ...team]) {
@@ -1654,6 +1761,7 @@ async function renderStats() {
   const h2 = el("div"); h2.append(el("b", null, mineIdx >= 0 ? `${mineIdx + 1}${mineIdx ? "e" : "er"}` : "–"), el("small", null, `sur ${rows.length} coiffeur${rows.length > 1 ? "s" : ""}`));
   const h3 = el("div"); h3.append(el("b", null, String(total)), el("small", null, "pour le salon"));
   hero.append(h1, h2, h3); box.appendChild(hero);
+  if (statPeriod === "mois") salonSettings(S.salon).then(r => { if (r && r.monthly_goal) { const g = el("div", "glass statcard"); g.appendChild(goalBar(total, r.monthly_goal, `Objectif du salon ce mois-ci`)); hero.after(g); } });
   const card = el("div", "glass statcard"); card.appendChild(el("div", "eyebrow", "Classement de l'équipe"));
   if (rows.length) card.appendChild(barList(rows, S.me)); else card.appendChild(el("p", "muted", "Aucune transformation sur cette période."));
   box.appendChild(card);
@@ -1675,7 +1783,9 @@ function renderMgrStats(items) {
   add(`${pubRate} %`, "publiables");
   add((eight / 8).toFixed(1).replace(".", ","), "par semaine (moy.)");
   box.appendChild(kp);
-  box.appendChild(el("h3", "stath", "Transformations par mois"));
+  const gsid = S.isAdmin ? salonFilter : S.salon;
+  if (gsid) salonSettings(gsid).then(r => { if (r && r.monthly_goal) kp.after(goalBar(thisM.length, r.monthly_goal, "Objectif du mois")); });
+  box.appendChild(el("h3", "stath", "Photos par mois"));
   box.appendChild(monthColumns(items));
   const by = {};
   for (const h of thisM) { const c = by[h.coiffeur] = by[h.coiffeur] || { n: 0, pub: 0 }; c.n++; if (h.pub) c.pub++; }
@@ -1699,28 +1809,148 @@ function renderMgrStats(items) {
 }
 
 /* salon links (Google review, Planity): set by the salon manager or the group admin */
+/* salon settings (links, Instagram, monthly goal): salon manager or group admin */
+async function salonSettings(sid) {
+  try { const { data, error } = await sb.rpc("salon_links", { s: sid }); if (error) throw error; return (data && data[0]) || {}; } catch { return null; }
+}
 async function renderLinks() {
   const sid = S.isAdmin ? salonFilter : S.salon, card = $("linksCard");
   card.hidden = !sid; if (!sid) return;
-  $("linksTitle").textContent = `Liens du salon · ${THEMES[sid].name}`;
+  $("linksTitle").textContent = `Réglages du salon · ${THEMES[sid].name}`;
   $("linksMsg").hidden = true;
-  try {
-    const { data, error } = await sb.rpc("salon_links", { s: sid });
-    if (error) throw error;
-    const r = (data && data[0]) || {};
-    $("lkGoogle").value = r.google_review_url || ""; $("lkPlanity").value = r.planity_url || "";
-    $("linksForm").hidden = false;
-  } catch { $("linksForm").hidden = true; $("linksMsg").hidden = false; $("linksMsg").textContent = "Fonction pas encore activée (mise à jour Supabase à faire)."; }
+  const r = await salonSettings(sid);
+  if (!r) { $("linksForm").hidden = true; $("linksMsg").hidden = false; $("linksMsg").textContent = "Fonction pas encore activée (mise à jour Supabase à faire)."; return; }
+  $("lkGoogle").value = r.google_review_url || ""; $("lkPlanity").value = r.planity_url || "";
+  $("lkInsta").value = r.instagram_url || ""; $("lkGoal").value = r.monthly_goal || "";
+  $("lkInsta").closest(".lkx").hidden = !("instagram_url" in r);
+  $("linksForm").hidden = false;
 }
 $("linksForm").onsubmit = async (e) => {
   e.preventDefault();
-  const sid = S.isAdmin ? salonFilter : S.salon, g = $("lkGoogle").value.trim(), p = $("lkPlanity").value.trim(), msg = $("linksMsg");
-  const bad = [g, p].some(u => u && !/^https:\/\//.test(u));
+  const sid = S.isAdmin ? salonFilter : S.salon, g = $("lkGoogle").value.trim(), p = $("lkPlanity").value.trim(), ig = $("lkInsta").value.trim(), goal = parseInt($("lkGoal").value, 10) || 0, msg = $("linksMsg");
   msg.hidden = false;
-  if (bad) { msg.textContent = "Les liens doivent commencer par https://"; return; }
-  const { error } = await sb.rpc("set_salon_links", { s: sid, google: g, planity: p });
-  msg.textContent = error ? "Enregistrement impossible. Réessaie." : "Liens enregistrés. Ils apparaissent sur la page des clients.";
+  if ([g, p, ig].some(u => u && !/^https:\/\//.test(u))) { msg.textContent = "Les liens doivent commencer par https://"; return; }
+  let { error } = await sb.rpc("set_salon_settings", { s: sid, google: g, planity: p, instagram: ig, goal });
+  if (error && /function|schema cache/i.test(error.message || "")) ({ error } = await sb.rpc("set_salon_links", { s: sid, google: g, planity: p }));
+  msg.textContent = error ? "Enregistrement impossible. Réessaie." : "Réglages enregistrés.";
+  if (!error) renderManager(false);
 };
+
+/* goal progress bar */
+function goalBar(done, goal, label) {
+  const w = el("div", "goal");
+  const top = el("div", "goaltop"); top.append(el("span", null, label), el("b", null, `${done} / ${goal}`));
+  const tr = el("div", "goaltrack"), f = el("span", "goalfill"); f.style.width = "0%"; tr.appendChild(f);
+  requestAnimationFrame(() => requestAnimationFrame(() => { f.style.width = `${Math.min(100, done / goal * 100)}%`; }));
+  w.append(top, tr);
+  if (done >= goal) w.appendChild(el("small", "goalok", "Objectif atteint 🎉"));
+  return w;
+}
+
+/* what clients do on their page: opens, saves, Google / Planity / Instagram clicks */
+async function renderActivity(items) {
+  const box = $("actBlock"), sid = S.isAdmin ? (salonFilter || null) : S.salon;
+  box.innerHTML = ""; box.appendChild(el("div", "eyebrow", "Suivi des clients · ce mois-ci"));
+  const now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth(), 1);
+  let rows;
+  try { const { data, error } = await sb.rpc("salon_activity", { s: sid, since: m0.toISOString() }); if (error) throw error; rows = data || []; }
+  catch { box.appendChild(el("p", "muted", "Le suivi n'est pas encore activé (mise à jour Supabase à faire).")); return; }
+  const sum = (k, f = () => true) => rows.filter(r => r.kind === k && f(r)).reduce((a, r) => a + Number(r.total), 0);
+  const sent = items.filter(h => h.date >= +m0 && h.kind === "remote").length;
+  const opened = sum("open"), rate = sent ? Math.min(100, Math.round(opened / sent * 100)) : 0;
+  const kp = el("div", "statkpis");
+  const add = (v, l) => { const d = el("div"); d.append(el("b", null, v), el("small", null, l)); kp.appendChild(d); };
+  add(`${rate} %`, `liens ouverts (${opened}/${sent})`);
+  add(String(sum("save")), "photos enregistrées");
+  add(String(sum("google")), "clics « avis Google »");
+  add(String(sum("planity")), "clics « reprendre RDV »");
+  if (sum("instagram")) add(String(sum("instagram")), "clics Instagram");
+  box.appendChild(kp);
+  const names = [...new Set(rows.map(r => r.coiffeur).filter(Boolean))];
+  if (names.length) {
+    box.appendChild(el("h3", "stath", "Par coiffeur"));
+    const t = el("table", "stattable"), head = el("tr"); ["Coiffeur", "Ouverts", "Avis", "RDV"].forEach(x => head.appendChild(el("th", null, x))); t.appendChild(head);
+    for (const n of names.sort((a, b) => sum("open", r => r.coiffeur === b) - sum("open", r => r.coiffeur === a))) {
+      const tr = el("tr"); tr.append(el("td", null, n), el("td", "num", String(sum("open", r => r.coiffeur === n))), el("td", "num", String(sum("google", r => r.coiffeur === n))), el("td", "num", String(sum("planity", r => r.coiffeur === n)))); t.appendChild(tr);
+    }
+    box.appendChild(t);
+  }
+  if (S.isAdmin && !salonFilter) {
+    box.appendChild(el("h3", "stath", "Classement des salons"));
+    const t = el("table", "stattable"), head = el("tr"); ["Salon", "Photos", "Ouverts", "Avis", "RDV"].forEach(x => head.appendChild(el("th", null, x))); t.appendChild(head);
+    const rank = SALON_IDS.map(id => ({ id, photos: items.filter(h => h.salon === id && h.date >= +m0).length })).sort((a, b) => b.photos - a.photos);
+    rank.forEach((r, i) => {
+      const tr = el("tr"), sentS = items.filter(h => h.salon === r.id && h.date >= +m0 && h.kind === "remote").length, op = sum("open", x => x.salon_id === r.id);
+      tr.append(el("td", null, `${i + 1}. ${THEMES[r.id].name}`), el("td", "num", String(r.photos)), el("td", "num", sentS ? `${Math.min(100, Math.round(op / sentS * 100))} %` : "–"), el("td", "num", String(sum("google", x => x.salon_id === r.id))), el("td", "num", String(sum("planity", x => x.salon_id === r.id))));
+      t.appendChild(tr);
+    });
+    box.appendChild(t);
+  }
+}
+
+/* team of a salon: reset a password, remove someone */
+async function renderTeam() {
+  const sid = S.isAdmin ? salonFilter : S.salon, card = $("teamCard");
+  card.hidden = !sid; if (!sid) return;
+  const box = $("teamList"); box.innerHTML = ""; $("teamTitle").textContent = `L'équipe · ${THEMES[sid].name}`;
+  let rows;
+  try { const { data, error } = await sb.rpc("team_members", { s: sid }); if (error) throw error; rows = data || []; }
+  catch { box.appendChild(el("p", "muted", "La gestion de l'équipe n'est pas encore activée (mise à jour Supabase à faire).")); return; }
+  if (!rows.length) { box.appendChild(el("p", "muted", "Personne pour l'instant.")); return; }
+  const roleName = { coiffeur: "Coiffeur", gerant: "Gérant", admin: "Admin" };
+  for (const m of rows) {
+    const row = el("div", "member");
+    const info = el("div"); info.append(el("b", null, m.display_name), el("small", null, `${roleName[m.role] || m.role} · ${m.photos} photo${m.photos > 1 ? "s" : ""}${m.last_photo ? " · dernière le " + fmtDate(Date.parse(m.last_photo)) : ""}${m.home_salon !== sid ? " · vient de " + (THEMES[m.home_salon] || THEMES.brute).name : ""}`));
+    row.appendChild(info);
+    const canAct = m.user_id !== S.uid && m.role !== "admin" && (m.role === "coiffeur" || S.isAdmin);
+    if (canAct) {
+      const acts = el("div", "memberacts");
+      const pw = el("button", "chip", "Mot de passe"), rm = el("button", "chip danger", "Retirer");
+      const form = el("form", "pwform"); form.hidden = true;
+      const inp = el("input"); inp.type = "text"; inp.placeholder = "Nouveau mot de passe (6 min.)"; inp.autocomplete = "off";
+      const ok = el("button", "btn small", "Valider"); ok.type = "submit"; form.append(inp, ok);
+      pw.onclick = () => { form.hidden = !form.hidden; if (!form.hidden) inp.focus(); };
+      form.onsubmit = async (e) => {
+        e.preventDefault(); if (inp.value.length < 6) { toast("6 caractères minimum."); return; }
+        const { error } = await sb.rpc("reset_member_password", { s: sid, uid: m.user_id, pw: inp.value });
+        toast(error ? "Changement impossible." : `Nouveau mot de passe de ${m.display_name} enregistré. Transmets-le-lui.`); if (!error) { form.hidden = true; inp.value = ""; }
+      };
+      rm.onclick = async () => {
+        if (!rm.dataset.armed) { rm.dataset.armed = "1"; rm.textContent = "Confirmer ?"; setTimeout(() => { rm.dataset.armed = ""; rm.textContent = "Retirer"; }, 3500); return; }
+        const { data, error } = await sb.rpc("remove_member", { s: sid, uid: m.user_id });
+        toast(error ? "Impossible de retirer cette personne." : data === "deleted" ? `Compte de ${m.display_name} supprimé.` : `${m.display_name} retiré de ${THEMES[sid].name}.`);
+        renderTeam();
+      };
+      acts.append(pw, rm); row.append(acts, form);
+    }
+    box.appendChild(row);
+  }
+}
+
+/* signup codes of every salon (group admin only) */
+const CODE_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function newCode(prefix, n) { const a = new Uint32Array(n); crypto.getRandomValues(a); return prefix + "-" + [...a].map(x => CODE_ALPHA[x % CODE_ALPHA.length]).join(""); }
+const CODE_PREFIX = { brute: "BRUTE", bombarbier: "BOMBA", "franck-provost": "PROVOST", "atelier-intermede": "ATELIER" };
+async function renderCodes() {
+  const card = $("codesCard"); card.hidden = !S.isAdmin; if (!S.isAdmin) return;
+  const box = $("codesList"); box.innerHTML = "";
+  let rows;
+  try { const { data, error } = await sb.rpc("list_codes"); if (error) throw error; rows = data || []; }
+  catch { box.appendChild(el("p", "muted", "Pas encore activé (mise à jour Supabase à faire).")); return; }
+  const kindName = { coiffeur: "Code coiffeur", gerant: "Code gérant", admin: "Code admin du groupe" };
+  for (const r of rows) {
+    const row = el("div", "member");
+    const info = el("div"); info.append(el("b", "code", r.code), el("small", null, `${r.kind === "admin" ? "" : (THEMES[r.salon_id] || THEMES.brute).name + " · "}${kindName[r.kind] || r.kind}`));
+    const btn = el("button", "chip", "Changer");
+    btn.onclick = async () => {
+      if (!btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "Confirmer ?"; setTimeout(() => { btn.dataset.armed = ""; btn.textContent = "Changer"; }, 3500); return; }
+      const c = r.kind === "admin" ? newCode("AUBERT", 10) : r.kind === "gerant" ? newCode("GERANT", 8) : newCode(CODE_PREFIX[r.salon_id] || "SALON", 4);
+      const { error } = await sb.rpc("set_code", { s: r.salon_id, k: r.kind, c });
+      toast(error ? "Changement impossible." : `Nouveau code : ${c}. L'ancien ne marche plus pour créer un compte.`); renderCodes();
+    };
+    row.append(info, btn); box.appendChild(row);
+  }
+}
 async function removeItem(h) {
   if (h.kind === "local") { await DB.del(h.id); return; }
   const r1 = await sb.storage.from("visuels").remove(h.paths);
@@ -1752,6 +1982,24 @@ $("sheetDel").onclick = async () => {
 };
 $("sheetClose").onclick = () => $("sheet").hidden = true;
 $("sheet").onclick = (e) => { if (e.target.id === "sheet") $("sheet").hidden = true; };
+
+/* ---------- install prompt (iPhone & Android) ---------- */
+(() => {
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
+  let later = 0; try { later = +localStorage.getItem("install-later") || 0; } catch {}
+  if (standalone || (!ios && !android) || Date.now() - later < 3 * 864e5) return;
+  const card = $("installCard"), how = $("installHow");
+  const share = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>';
+  let deferred = null;
+  if (ios) how.innerHTML = `Dans Safari, touche Partager ${share} puis <b>« Sur l'écran d'accueil »</b>, puis Ajouter. L'icône Aubert &amp; cie apparaîtra comme une vraie appli.`;
+  else how.innerHTML = "Ouvre le menu <b>⋮</b> de Chrome, puis <b>« Ajouter à l'écran d'accueil »</b> (ou « Installer l'appli »).";
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; how.textContent = "Ajoute-la à ton écran d'accueil : elle s'ouvrira en plein écran, comme une vraie appli."; $("installBtn").hidden = false; });
+  $("installBtn").onclick = async () => { if (!deferred) return; deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; card.hidden = true; if (r && r.outcome === "accepted") toast("Appli installée."); };
+  $("installLater").onclick = () => { card.hidden = true; try { localStorage.setItem("install-later", Date.now()); } catch {} };
+  window.addEventListener("appinstalled", () => { card.hidden = true; });
+  setTimeout(() => { card.hidden = false; }, 1800);
+})();
 
 /* ---------- boot ---------- */
 setAuthMode("login");
