@@ -153,7 +153,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chip.add{background:transparent;box-shadow:0 0 0 1.5px var(--papaye) inset;color:var(--accent-ink);font-weight:700}
 .preview{background:#141110;display:flex;justify-content:center;padding:16px;border-radius:30px}
 .preview canvas{max-width:100%;max-height:60vh;width:auto;height:auto;display:block;border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
-.tpls{display:grid;grid-template-columns:repeat(2,minmax(0,132px));gap:14px}
+.tpls{display:grid;grid-template-columns:repeat(3,minmax(0,112px));gap:12px}
 .tpl{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:500;text-align:center;color:var(--soft)}
 .tpl canvas{width:100%;aspect-ratio:9/16;display:block;background:var(--black);border-radius:12px;transition:transform .15s}
 .tpl[aria-pressed="true"]{color:var(--black)}
@@ -522,6 +522,7 @@ const FORMATS = { "9x16": [1080, 1920], "4x5": [1080, 1350], "1x1": [1080, 1080]
 const TEMPLATES = [
   { id: "couleur", name: "Couleur" },
   { id: "minimal", name: "Minimal" },
+  { id: "photo", name: "Photo" },
 ];
 const C = { papaye: "#E73F12", off: "#DDDBCE", black: "#0B0605", creme: "#FFF6EC" };
 // One app for the Aubert & cie group: each salon has its own identity, chosen from the account's salon.
@@ -753,7 +754,6 @@ function composeEmblem(ctx, W, H, fmt, A, B) {
   }
   logoFit(ctx, IMG.logoCreme, W / 2, tall ? 90 : 46, tall ? 620 : 470, tall ? 120 : 90);
   const R = [[side, py, pw, ph], [side + pw + gap, py, pw, ph]];
-  ctx.fillStyle = C.creme; for (const rc of R) ctx.fillRect(rc[0] - 6, rc[1] - 6, rc[2] + 12, rc[3] + 12);
   cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]);
   const ts = tall ? 40 : 34;
   tag(ctx, "AVANT", R[0][0] + 18, R[0][1] + R[0][3] - ts * 1.22 - 18, T.tagBefore[0], T.tagBefore[1], ts);
@@ -780,8 +780,41 @@ function composeSingle(ctx, W, H, fmt, tpl, P) {
   const side = tall ? 64 : 54, ly = tall ? 90 : 48;
   const lh = logoFit(ctx, IMG.logoCreme, W / 2, ly, tall ? 600 : 440, tall ? 150 : 100);
   const top = ly + lh + (tall ? 60 : 34), rc = [side, top, W - 2 * side, H - top - side];
-  if (emb) { ctx.fillStyle = C.creme; ctx.fillRect(rc[0] - 6, rc[1] - 6, rc[2] + 12, rc[3] + 12); }
   cover(ctx, P, ...rc, .40);
+}
+// "Photo": almost black & white, full bleed, no frame, only the salon's small logo at the bottom.
+function desaturate(ctx, keep = .12) {
+  const cv = ctx.canvas, im = ctx.getImageData(0, 0, cv.width, cv.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const l = .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2];
+    for (let c = 0; c < 3; c++) d[i + c] = Math.max(0, Math.min(255, (l + (d[i + c] - l) * keep - 128) * 1.06 + 128));
+  }
+  ctx.putImageData(im, 0, 0);
+}
+function bottomLogo(ctx, W, H, k, cx = W / 2, span = W) { // dark logo on a light photo, light logo on a dark one
+  const y0 = Math.round((H - 260) * k), h = Math.max(1, Math.round(200 * k));
+  const d = ctx.getImageData(Math.round((cx - span * .2) * k), y0, Math.max(1, Math.round(span * .4 * k)), h).data;
+  let sum = 0; for (let i = 0; i < d.length; i += 16) sum += .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2];
+  const light = sum / (d.length / 16) > 140;
+  const img = light ? IMG.logoNoir : IMG.logoCreme, mw = Math.min(W * .36, span * .6), mh = 92;
+  const lh = Math.min(mh, mw * (img ? img.height / img.width : .27));
+  logoFit(ctx, img, cx, H - 70 - lh, mw, mh);
+}
+function composePhoto(ctx, W, H, fmt, A, B, k) {
+  const tall = fmt === "9x16", gap = 6;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  let R;
+  if (!A) { cover(ctx, B, 0, 0, W, H, .40); }
+  else { R = pair(0, 0, W, H, gap, tall); cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); desaturate(ctx); ctx.setTransform(k, 0, 0, k, 0, 0);
+  if (R) {
+    ctx.font = `500 ${tall ? 40 : 34}px Mono, "Helvetica Neue", Arial, sans-serif`; ctx.textBaseline = "alphabetic";
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10; ctx.fillStyle = "#fff";
+    R.forEach((rc, i) => ctx.fillText(i ? "après" : "avant", rc[0] + 40, rc[1] + (tall ? 70 : 64)));
+    ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+  }
+  if (R && !tall) bottomLogo(ctx, W, H, k, R[1][0] + R[1][2] / 2, R[1][2]); // side by side: logo under the "après" photo
+  else bottomLogo(ctx, W, H, k);
 }
 function compose(cv, fmt, tpl, A, B, opts = {}) {
   const [W, H] = FORMATS[fmt], k = opts.scale || 1;
@@ -789,7 +822,9 @@ function compose(cv, fmt, tpl, A, B, opts = {}) {
   const ctx = cv.getContext("2d"); ctx.setTransform(k, 0, 0, k, 0, 0);
   const tall = fmt === "9x16", sq = fmt === "1x1";
   ctx.fillStyle = C.black; ctx.fillRect(0, 0, W, H);
-  if (!A) {
+  if (tpl.replace(/^photo-/, "") === "photo") {
+    composePhoto(ctx, W, H, fmt, A, B, k);
+  } else if (!A) {
     composeSingle(ctx, W, H, fmt, tpl.replace(/^photo-/, ""), B);
   } else if (tpl === "minimal") {
     // Ultra minimal: plain light ground, two clean photos, tiny lowercase labels, small dark logo.
@@ -825,7 +860,13 @@ function composeStory(cv, tpl, P, after, opts = {}) {
   const W = 1080, H = 1920, k = opts.scale || 1;
   cv.width = Math.round(W * k); cv.height = Math.round(H * k);
   const ctx = cv.getContext("2d"); ctx.setTransform(k, 0, 0, k, 0, 0);
-  if (tpl === "minimal") {
+  if (tpl === "photo") {
+    cover(ctx, P, 0, 0, W, H, .40);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); desaturate(ctx); ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.font = '500 44px Mono, "Helvetica Neue", Arial, sans-serif'; ctx.textBaseline = "alphabetic";
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10; ctx.fillStyle = "#fff"; ctx.fillText(after ? "après" : "avant", 64, 150); ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+    bottomLogo(ctx, W, H, k);
+  } else if (tpl === "minimal") {
     ctx.fillStyle = T.minimalBg; ctx.fillRect(0, 0, W, H);
     const m = 96, rc = [m, m + 40, W - 2 * m, H - 2 * m - 300];
     cover(ctx, P, ...rc);
@@ -854,7 +895,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612081109";
+const APP_VERSION = "202612081641";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -1097,8 +1138,8 @@ function openShoot(which) {
   steps($("shootSteps"), flowStep(av ? 2 : 3));
   $("shootEyebrow").textContent = `Étape ${flowStep(av ? 2 : 3)} sur ${FLOW_TOTAL()}`;
   $("shootTitle").textContent = ph ? "Ta coupe" : av ? "Photo avant" : "Photo après";
-  $("ghostBtn").hidden = av || ph;
-  ghostCv.hidden = av || ph || !S.ghost;
+  $("ghostBtn").hidden = true;
+  ghostCv.hidden = true; // only the face guide, not the before photo
   if (!av && S.avant) { const g = ghostCv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); drawPhoto(g, S.avant, .5); }
   show("shoot");
   if (cur()) drawFrame(); else startCam();
@@ -1166,7 +1207,7 @@ function drawFrame() {
   $("frameEmpty").hidden = !!p || camOk;
   $("camCtl").hidden = !!p; $("editCtl").hidden = !p;
   $("shootHint").textContent = !p
-    ? (S.mode === "photo" ? "Cadre la coupe comme tu veux (face, profil, nuque), puis appuie sur le bouton. Les repères sont là pour t'aider." : av ? "Place le client : les yeux sur la ligne orange, le visage dans l'ovale. Puis appuie sur le bouton." : "La photo avant est en transparence : superpose les yeux, puis appuie sur le bouton.")
+    ? (S.mode === "photo" ? "Cadre la coupe comme tu veux (face, profil, nuque), puis appuie sur le bouton. Les repères sont là pour t'aider." : av ? "Place le client : les yeux sur la ligne orange, le visage dans l'ovale. Puis appuie sur le bouton." : "Même cadrage que la photo avant : les yeux sur la ligne orange, le visage dans l'ovale. Puis appuie sur le bouton.")
     : "Ajuste si besoin : glisse pour déplacer, pince ou utilise le curseur pour zoomer.";
   $("shootNext").disabled = !p; $("zoom").disabled = !p;
   $("nextInline").textContent = av ? "Photo suivante : l'après" : "Voir le visuel";
@@ -1224,7 +1265,7 @@ function refreshCompose() {
   compose($("outCv"), S.fmt, S.tpl, A, B, { grain: S.grain, scale: .5 });
   document.querySelectorAll(".tpl").forEach(b => b.setAttribute("aria-pressed", b.dataset.tpl === S.tpl));
   document.querySelectorAll("#fmtChips .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.fmt === S.fmt));
-  document.querySelectorAll(".tpl").forEach(b => { b.querySelector("span").textContent = b.dataset.tpl === "couleur" ? T.couleurName : "Minimal"; });
+  document.querySelectorAll(".tpl").forEach(b => { b.querySelector("span").textContent = b.dataset.tpl === "couleur" ? T.couleurName : TEMPLATES.find(t => t.id === b.dataset.tpl).name; });
   for (const t of TEMPLATES) { const cv = tplCanvases[t.id]; compose(cv, S.fmt, t.id, A, B, { grain: false, scale: .16 }); cv.style.aspectRatio = FORMATS[S.fmt][0] + "/" + FORMATS[S.fmt][1]; }
 }
 async function openCompose() { await ready; show("compose"); refreshCompose(); }
@@ -1593,7 +1634,8 @@ function renderMgrStats(items) {
   }
   const share = (f, a, b, la, lb) => { const x = thisM.filter(f).length, n = thisM.length || 1; return `${la} ${Math.round(x / n * 100)} % · ${lb} ${100 - Math.round(x / n * 100)} %`; };
   const mix = el("p", "muted statmix");
-  mix.textContent = thisM.length ? `Formats : ${share(h => h.fmt === "9x16", 0, 0, "Story", "Post")}  ·  Modèles : ${share(h => (h.tpl || "").endsWith("minimal"), 0, 0, "Minimal", "Couleur")}` : "";
+  const tplShare = (id) => Math.round(thisM.filter(h => (h.tpl || "").replace(/^photo-/, "") === id).length / (thisM.length || 1) * 100);
+  mix.textContent = thisM.length ? `Formats : ${share(h => h.fmt === "9x16", 0, 0, "Story", "Post")}  ·  Modèles : Couleur ${tplShare("couleur")} % · Minimal ${tplShare("minimal")} % · Photo ${tplShare("photo")} %` : "";
   box.appendChild(mix);
 }
 
