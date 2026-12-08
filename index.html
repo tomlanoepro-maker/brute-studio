@@ -569,11 +569,6 @@ img{transition:opacity .35s var(--ease)}
       <div class="eyebrow" id="teamTitle">L'équipe</div>
       <div id="teamList" class="memberlist"></div>
     </div>
-    <div class="glass statblock" id="codesCard" hidden>
-      <div class="eyebrow">Codes des salons · admin</div>
-      <p class="muted" style="font-size:13px">« Changer » crée un nouveau code : l'ancien ne permet plus de créer de compte. Les comptes existants ne sont pas touchés.</p>
-      <div id="codesList" class="memberlist"></div>
-    </div>
     <div class="glass statblock" id="linksCard" hidden>
       <div class="eyebrow" id="linksTitle">Liens du salon</div>
       <p class="muted" style="font-size:13px">Ils s'affichent sur la page que reçoit le client. Laisse vide pour masquer le bouton.</p>
@@ -594,8 +589,14 @@ img{transition:opacity .35s var(--ease)}
     </div>
     <div class="chips" id="teamChips"></div>
     <div class="gallery" id="gallery"></div>
+    <button class="btn ghost" id="galMore" hidden>Voir plus</button>
     <p class="muted empty-list" id="galEmpty">Aucune transformation enregistrée.</p>
     <p class="note">Toutes les transformations de tous les coiffeurs, sauvegardées en ligne. Chaque visuel est supprimé automatiquement 1 an après la séance.</p>
+    <div class="glass statblock" id="codesCard" hidden>
+      <div class="eyebrow">Codes des salons · admin</div>
+      <p class="muted" style="font-size:13px">« Changer » crée un nouveau code : l'ancien ne permet plus de créer de compte. Les comptes existants ne sont pas touchés.</p>
+      <div id="codesList" class="memberlist"></div>
+    </div>
   </section>
 </div>
 
@@ -987,7 +988,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612081711";
+const APP_VERSION = "202612081721";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -1149,7 +1150,7 @@ async function loadProfile(session) {
     if (picked !== S.salon) toast(`Ton compte est rattaché à ${T.name}.`);
   }
   $("roleG").hidden = !(S.role === "gerant" || S.isAdmin);
-  $("roleG").textContent = S.isAdmin ? "Tous les salons" : "Gérant";
+  $("roleG").textContent = "Espace gérant";
 }
 // Salons where this account works: its home salon plus the ones added with a code.
 async function loadMySalons() {
@@ -1677,14 +1678,21 @@ async function renderManager(refetch = true) {
   if (teamFilter !== "Tous" && !team.includes(teamFilter)) teamFilter = "Tous";
   const list = inSalon.filter(h => teamFilter === "Tous" || h.coiffeur === teamFilter);
   renderMgrStats(inSalon); renderLinks(); renderActivity(inSalon); renderTeam(); renderCodes();
-  countUp($("kTotal"), list.length); countUp($("kPub"), list.filter(h => h.pub).length); countUp($("kTeam"), team.length);
   const chips = $("teamChips"); chips.innerHTML = "";
   for (const n of ["Tous", ...team]) {
     const c = document.createElement("button"); c.className = "chip"; c.textContent = n; c.setAttribute("aria-pressed", n === teamFilter);
-    c.onclick = () => { teamFilter = n; renderManager(false); }; chips.appendChild(c);
+    c.onclick = () => { if (teamFilter === n) return; teamFilter = n; galLimit = 4; chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c)); renderGallery(); }; chips.appendChild(c);
   }
-  const g = $("gallery"); g.innerHTML = ""; $("galEmpty").hidden = list.length > 0;
-  for (const h of list) {
+  galLimit = 4; renderGallery();
+}
+let galLimit = 4;
+function renderGallery() {
+  const inSalon = allItems.filter(h => !salonFilter || h.salon === salonFilter);
+  const team = [...new Set(inSalon.map(h => h.coiffeur))];
+  const list = inSalon.filter(h => teamFilter === "Tous" || h.coiffeur === teamFilter);
+  countUp($("kTotal"), list.length); countUp($("kPub"), list.filter(h => h.pub).length); countUp($("kTeam"), team.length);
+  const g = $("gallery"); g.style.minHeight = g.offsetHeight + "px"; g.innerHTML = ""; $("galEmpty").hidden = list.length > 0;
+  for (const h of list.slice(0, galLimit)) {
     const card = document.createElement("button"); card.className = "card";
     const img = document.createElement("img"); img.src = h.thumb; img.alt = `Avant/après de ${h.prenom}`; img.loading = "lazy";
     const meta = document.createElement("div"); meta.className = "meta";
@@ -1695,6 +1703,9 @@ async function renderManager(refetch = true) {
     g.appendChild(card);
   }
   stagger(g);
+  const more = $("galMore"); more.hidden = list.length <= galLimit;
+  more.textContent = `Voir plus (${list.length - Math.min(galLimit, list.length)} de plus)`;
+  requestAnimationFrame(() => { g.style.minHeight = ""; });
 }
 /* ---------- statistics ---------- */
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -1809,6 +1820,7 @@ function renderMgrStats(items) {
 }
 
 /* salon links (Google review, Planity): set by the salon manager or the group admin */
+$("galMore").onclick = () => { galLimit += 8; renderGallery(); };
 /* salon settings (links, Instagram, monthly goal): salon manager or group admin */
 async function salonSettings(sid) {
   try { const { data, error } = await sb.rpc("salon_links", { s: sid }); if (error) throw error; return (data && data[0]) || {}; } catch { return null; }
