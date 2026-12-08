@@ -376,7 +376,7 @@ a.btn{text-decoration:none}
         <video id="cam" playsinline muted autoplay></video>
         <canvas id="frameCv" width="450" height="600" hidden></canvas>
         <canvas id="ghostCv" class="ghost" width="450" height="600" hidden></canvas>
-        <svg viewBox="0 0 900 1200" aria-hidden="true">
+        <svg id="faceGuide" viewBox="0 0 900 1200" aria-hidden="true">
           <ellipse cx="450" cy="500" rx="135" ry="175" fill="none" stroke="#FFF6EC" stroke-width="4" stroke-dasharray="14 12" opacity=".85"/>
           <line x1="0" y1="480" x2="900" y2="480" style="stroke:var(--papaye)" stroke-width="4"/>
           <line x1="450" y1="0" x2="450" y2="1200" stroke="#FFF6EC" stroke-width="2" opacity=".35"/>
@@ -416,6 +416,7 @@ a.btn{text-decoration:none}
     </div>
     <div class="stephead"><div class="eyebrow">Modèle</div><div class="tpls" id="tpls"></div></div>
     <div class="toggle glass"><span><b style="font-weight:500">Grain <span class="bname">BRUTE</span></b><br><span class="muted" style="font-size:13px">Filtre appliqué automatiquement</span></span><button class="switch" id="grainSw" role="switch" aria-checked="true" aria-label="Grain BRUTE"></button></div>
+    <div class="toggle glass"><span><b style="font-weight:500">Noir et blanc</b><br><span class="muted" style="font-size:13px">Photos en noir et blanc, ou en couleur</span></span><button class="switch" id="bwSw" role="switch" aria-checked="false" aria-label="Noir et blanc"></button></div>
     <div class="row"><button class="btn ghost" id="composeBack">Retour</button><button class="btn" id="toSend">Envoyer</button></div>
   </section>
 
@@ -579,7 +580,7 @@ const $ = (id) => document.getElementById(id);
 const S = {
   role: "coiffeur",
   client: {}, avant: null, apres: null, which: "avant",
-  fmt: "9x16", tpl: "couleur", grain: true, ghost: true,
+  fmt: "9x16", tpl: "couleur", grain: true, bw: false, ghost: true,
 };
 
 /* ---------- assets ---------- */
@@ -806,7 +807,6 @@ function composePhoto(ctx, W, H, fmt, A, B, k) {
   let R;
   if (!A) { cover(ctx, B, 0, 0, W, H, .40); }
   else { R = pair(0, 0, W, H, gap, tall); cover(ctx, A, ...R[0]); cover(ctx, B, ...R[1]); }
-  ctx.setTransform(1, 0, 0, 1, 0, 0); desaturate(ctx); ctx.setTransform(k, 0, 0, k, 0, 0);
   if (R) {
     ctx.font = `500 ${tall ? 40 : 34}px Mono, "Helvetica Neue", Arial, sans-serif`; ctx.textBaseline = "alphabetic";
     ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10; ctx.fillStyle = "#fff";
@@ -862,7 +862,6 @@ function composeStory(cv, tpl, P, after, opts = {}) {
   const ctx = cv.getContext("2d"); ctx.setTransform(k, 0, 0, k, 0, 0);
   if (tpl === "photo") {
     cover(ctx, P, 0, 0, W, H, .40);
-    ctx.setTransform(1, 0, 0, 1, 0, 0); desaturate(ctx); ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.font = '500 44px Mono, "Helvetica Neue", Arial, sans-serif'; ctx.textBaseline = "alphabetic";
     ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 10; ctx.fillStyle = "#fff"; ctx.fillText(after ? "après" : "avant", 64, 150); ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
     bottomLogo(ctx, W, H, k);
@@ -895,7 +894,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612081641";
+const APP_VERSION = "202612081648";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -1140,6 +1139,7 @@ function openShoot(which) {
   $("shootTitle").textContent = ph ? "Ta coupe" : av ? "Photo avant" : "Photo après";
   $("ghostBtn").hidden = true;
   ghostCv.hidden = true; // only the face guide, not the before photo
+  $("faceGuide").style.display = ph ? "none" : ""; // haircut photo: free framing, no guide
   if (!av && S.avant) { const g = ghostCv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); drawPhoto(g, S.avant, .5); }
   show("shoot");
   if (cur()) drawFrame(); else startCam();
@@ -1207,7 +1207,7 @@ function drawFrame() {
   $("frameEmpty").hidden = !!p || camOk;
   $("camCtl").hidden = !!p; $("editCtl").hidden = !p;
   $("shootHint").textContent = !p
-    ? (S.mode === "photo" ? "Cadre la coupe comme tu veux (face, profil, nuque), puis appuie sur le bouton. Les repères sont là pour t'aider." : av ? "Place le client : les yeux sur la ligne orange, le visage dans l'ovale. Puis appuie sur le bouton." : "Même cadrage que la photo avant : les yeux sur la ligne orange, le visage dans l'ovale. Puis appuie sur le bouton.")
+    ? (S.mode === "photo" ? "Cadre la coupe comme tu veux (face, profil, nuque), puis appuie sur le bouton." : av ? "Place le client : les yeux sur la ligne orange, le visage dans l'ovale. Puis appuie sur le bouton." : "Même cadrage que la photo avant : les yeux sur la ligne orange, le visage dans l'ovale. Puis appuie sur le bouton.")
     : "Ajuste si besoin : glisse pour déplacer, pince ou utilise le curseur pour zoomer.";
   $("shootNext").disabled = !p; $("zoom").disabled = !p;
   $("nextInline").textContent = av ? "Photo suivante : l'après" : "Voir le visuel";
@@ -1261,7 +1261,7 @@ function buildTplPicker() {
 }
 buildTplPicker();
 function refreshCompose() {
-  const A = S.mode === "photo" ? null : gradedFrame(S.avant), B = gradedFrame(S.apres);
+  const A = S.mode === "photo" ? null : frameOf(S.avant), B = frameOf(S.apres);
   compose($("outCv"), S.fmt, S.tpl, A, B, { grain: S.grain, scale: .5 });
   document.querySelectorAll(".tpl").forEach(b => b.setAttribute("aria-pressed", b.dataset.tpl === S.tpl));
   document.querySelectorAll("#fmtChips .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.fmt === S.fmt));
@@ -1270,6 +1270,14 @@ function refreshCompose() {
 }
 async function openCompose() { await ready; show("compose"); refreshCompose(); }
 document.querySelectorAll("#fmtChips .chip").forEach(b => b.onclick = () => { S.fmt = b.dataset.fmt; refreshCompose(); });
+// colour or black & white photos (all templates), like the grain switch
+function frameOf(p) {
+  const g = gradedFrame(p); if (!S.bw) return g;
+  if (g._bw) return g._bw;
+  const c = document.createElement("canvas"); c.width = g.width; c.height = g.height;
+  const x = c.getContext("2d"); x.drawImage(g, 0, 0); desaturate(x, 0); g._bw = c; return c;
+}
+$("bwSw").onclick = () => { S.bw = !S.bw; $("bwSw").setAttribute("aria-checked", S.bw); refreshCompose(); };
 $("grainSw").onclick = () => { S.grain = !S.grain; $("grainSw").setAttribute("aria-checked", S.grain); refreshCompose(); };
 $("composeBack").onclick = () => openShoot("apres");
 
@@ -1344,7 +1352,7 @@ $("toSend").onclick = async () => {
   let saved = false;
   try {
     const ph = S.mode === "photo";
-    const A = ph ? null : gradedFrame(S.avant), B = gradedFrame(S.apres);
+    const A = ph ? null : frameOf(S.avant), B = frameOf(S.apres);
     const cv = document.createElement("canvas");
     compose(cv, S.fmt, S.tpl, A, B, { grain: S.grain });
     const png = await toBlob(cv, "image/png");
@@ -1354,6 +1362,7 @@ $("toSend").onclick = async () => {
     const thumb = await toBlob(tc, "image/jpeg", .85);
     const rawBlob = (ph) => { const k = Math.min(1, 1800 / Math.max(ph.w, ph.h)), rc = document.createElement("canvas");
       rc.width = Math.round(ph.w * k); rc.height = Math.round(ph.h * k); const rx = rc.getContext("2d"); rx.drawImage(ph.src, 0, 0, rc.width, rc.height);
+      if (S.bw) desaturate(rx, 0);
       if (S.grain) grainPass(rx, rc.width, rc.height, 22, 17); // raw photo, BRUTE grain only
       return toBlob(rc, "image/jpeg", .9); };
     const rawA = ph ? null : await rawBlob(S.avant), rawB = await rawBlob(S.apres);
