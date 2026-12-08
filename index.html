@@ -90,6 +90,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .orb{width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;background:var(--cta);color:var(--creme);display:grid;place-items:center;box-shadow:0 14px 34px var(--cta-shadow),0 0 0 8px rgba(255,246,236,.28),0 1px 0 rgba(255,255,255,.4) inset}
 .orb svg{width:34px;height:34px}
 .orbwrap span{font-weight:500;color:var(--black)}
+.modecard{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;padding:18px;border-radius:26px;cursor:pointer;text-align:left;font:inherit;color:var(--black)}
+.modecard:active{box-shadow:0 0 0 2.5px var(--papaye) inset}
+.modeart{display:grid;grid-template-columns:1fr 1fr;gap:5px;height:118px}
+.modeart span{border-radius:12px;background:linear-gradient(180deg,rgba(11,6,5,.18),rgba(11,6,5,.42))}
+.modeart span:last-child{background:var(--cta)}
+.modeart.one{grid-template-columns:1fr}
+.modetxt b{display:block;font-weight:500;font-size:20px;letter-spacing:-.01em;margin-bottom:4px}
+.modetxt small{color:var(--soft);font-size:13.5px;line-height:1.4}
 .modepick{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:4px}
 .modepick button{border:0;border-radius:20px;background:rgba(255,252,248,.92);box-shadow:0 0 0 1px var(--line) inset,0 8px 20px rgba(0,0,0,.05);padding:16px 12px;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;font:inherit;color:var(--black);min-width:0}
 .modepick b{font-weight:700;font-size:15px}
@@ -322,12 +330,8 @@ a.btn{text-decoration:none}
       </form>
     </div>
     <div class="orbwrap">
-      <button class="orb" id="startBtn" aria-label="Nouvelle photo" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="orb" id="startBtn" aria-label="Nouvelle photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <span>Nouvelle photo</span>
-      <div class="modepick" id="modePick" hidden>
-        <button type="button" data-mode="tx"><b>Avant / Après</b><small>Pour une transformation</small></button>
-        <button type="button" data-mode="photo"><b>Photo de coupe</b><small>Une seule photo de ta coupe</small></button>
-      </div>
     </div>
     <div class="glass listcard">
       <div class="eyebrow" style="padding-top:12px">Tes dernières photos</div>
@@ -337,14 +341,29 @@ a.btn{text-decoration:none}
     <button class="glass statlink" id="openStats" type="button"><span><b>Les stats du salon</b><small>Classement de l'équipe</small></span><span aria-hidden="true">→</span></button>
   </section>
 
+  <!-- NEW PHOTO: choose the kind -->
+  <section id="s-mode" class="stephead" hidden style="gap:18px">
+    <div class="stephead"><div class="eyebrow">Nouvelle photo</div><h2>Qu'est-ce que tu photographies ?</h2></div>
+    <button type="button" class="modecard glass" data-mode="tx">
+      <span class="modeart" aria-hidden="true"><span></span><span></span></span>
+      <span class="modetxt"><b>Avant / Après</b><small>Une transformation : une photo avant la coupe, une après. Visuel, SMS au client et 2 stories.</small></span>
+    </button>
+    <button type="button" class="modecard glass" data-mode="photo">
+      <span class="modeart one" aria-hidden="true"><span></span></span>
+      <span class="modetxt"><b>Photo de coupe</b><small>Une seule photo d'une belle coupe : de face, de profil ou de dos. Visuel au logo du salon.</small></span>
+    </button>
+    <button class="btn ghost" data-go="home">Annuler</button>
+  </section>
+
   <!-- STEP 1 CLIENT -->
   <section id="s-client" class="stephead" hidden style="gap:16px">
     <div class="stephead"><div class="steps" data-step="1"></div><div class="eyebrow">Étape 1 sur 5</div><h2>Le client</h2></div>
+    <label class="check glass" for="okAnon" id="anonRow" hidden><input type="checkbox" id="okAnon"><span><b>Le client n'est pas reconnaissable</b><br><span class="muted">Photo de dos, de la nuque, du dégradé… Pas besoin de prénom ni d'accord.</span></span></label>
     <div class="field"><label for="cPrenom">Prénom du client</label><input id="cPrenom" autocomplete="off" autocapitalize="words" placeholder="Ex. Mathis"></div>
     <div class="field"><label for="cTel">Téléphone (pour le SMS)</label><input id="cTel" type="tel" inputmode="tel" placeholder="06 12 34 56 78"></div>
     <div class="field"><label for="cMail">E-mail (facultatif)</label><input id="cMail" type="email" inputmode="email" placeholder="mathis@exemple.fr"></div>
-    <label class="check glass" for="okPhoto"><input type="checkbox" id="okPhoto"><span><b>Le client accepte d'être photographié</b><br><span class="muted">et de recevoir son avant/après. Obligatoire.</span></span></label>
-    <label class="check glass" for="okPub"><input type="checkbox" id="okPub"><span><b><span class="bname">BRUTE</span> peut publier le visuel</b><br><span class="muted">Instagram, site, vitrine. Facultatif.</span></span></label>
+    <label class="check glass" for="okPhoto" id="consentRow"><input type="checkbox" id="okPhoto"><span><b>Le client accepte d'être photographié</b><br><span class="muted">et de recevoir son avant/après. Obligatoire.</span></span></label>
+    <label class="check glass" for="okPub" id="pubRow"><input type="checkbox" id="okPub"><span><b><span class="bname">BRUTE</span> peut publier le visuel</b><br><span class="muted">Instagram, site, vitrine. Facultatif.</span></span></label>
     <p class="note">Photos gardées 1 an puis supprimées automatiquement. Le client peut demander leur suppression à tout moment.</p>
     <div class="row"><button class="btn ghost" data-go="home">Annuler</button><button class="btn" id="toAvant" disabled>Photo avant</button></div>
   </section>
@@ -835,7 +854,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612081101";
+const APP_VERSION = "202612081109";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -851,7 +870,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 const publicUrl = (path) => `${SUPA_URL}/storage/v1/object/public/visuels/${path}`;
 
 /* ---------- navigation ---------- */
-const screens = ["auth", "home", "client", "shoot", "compose", "send", "manager", "stats"];
+const screens = ["auth", "home", "mode", "client", "shoot", "compose", "send", "manager", "stats"];
 function show(name) {
   if (name !== "shoot") stopCam();
   const sec = $("s-" + name), st = sec && sec.querySelector(".steps[data-step]");
@@ -1041,23 +1060,30 @@ $("meBtn").onclick = async () => {
 };
 
 /* ---------- step 1: client ---------- */
-$("startBtn").onclick = () => {
-  const mp = $("modePick"); mp.hidden = !mp.hidden; $("startBtn").setAttribute("aria-expanded", !mp.hidden);
-  if (!mp.hidden) requestAnimationFrame(() => mp.scrollIntoView({ block: "nearest", behavior: "smooth" }));
-};
-document.querySelectorAll("#modePick button").forEach(b => b.onclick = () => { $("modePick").hidden = true; startFlow(b.dataset.mode); });
+$("startBtn").onclick = () => show("mode");
+document.querySelectorAll("#s-mode .modecard").forEach(b => b.onclick = () => startFlow(b.dataset.mode));
 function startFlow(mode) {
   S.mode = mode;
   S.client = {}; S.avant = S.apres = null; S.recId = "tx-" + Date.now().toString(36) + rnd(3);
   for (const id of ["cPrenom", "cTel", "cMail"]) $(id).value = "";
-  $("okPhoto").checked = false; $("okPub").checked = false; validClient();
+  $("okPhoto").checked = false; $("okPub").checked = false; $("okAnon").checked = false;
+  $("anonRow").hidden = S.mode !== "photo"; applyAnon();
   $("toAvant").textContent = S.mode === "photo" ? "Prendre la photo" : "Photo avant";
   show("client");
 }
-function validClient() { $("toAvant").disabled = !($("okPhoto").checked && $("cPrenom").value.trim()); }
-$("okPhoto").onchange = validClient; $("cPrenom").oninput = validClient;
+const anon = () => S.mode === "photo" && $("okAnon").checked;
+function applyAnon() {
+  const a = anon();
+  $("consentRow").hidden = a; $("pubRow").hidden = a;
+  document.querySelector('label[for="cPrenom"]').textContent = a ? "Prénom du client (facultatif)" : "Prénom du client";
+  document.querySelector('label[for="cTel"]').textContent = a ? "Téléphone (facultatif, pour lui envoyer)" : "Téléphone (pour le SMS)";
+  validClient();
+}
+function validClient() { $("toAvant").disabled = !(anon() || ($("okPhoto").checked && $("cPrenom").value.trim())); }
+$("okPhoto").onchange = validClient; $("cPrenom").oninput = validClient; $("okAnon").onchange = applyAnon;
 $("toAvant").onclick = () => {
-  S.client = { prenom: $("cPrenom").value.trim(), tel: $("cTel").value.trim(), mail: $("cMail").value.trim(), pub: $("okPub").checked };
+  // not recognisable: no consent needed, the photo can be published
+  S.client = { prenom: $("cPrenom").value.trim(), tel: $("cTel").value.trim(), mail: $("cMail").value.trim(), pub: anon() || $("okPub").checked };
   openShoot(S.mode === "photo" ? "apres" : "avant");
 };
 
@@ -1223,7 +1249,7 @@ async function upload(rec) {
   if (r.error) throw r.error;
   r = await sb.from("transformations").upsert({
     id: rec.uuid, coiffeur_id: S.uid, coiffeur_name: rec.coiffeur, ...(S.hasSalonCol ? { salon_id: rec.salon || S.salon } : {}),
-    client_prenom: rec.prenom, client_tel: rec.tel || null, client_mail: rec.mail || null,
+    client_prenom: rec.prenom || "Photo de coupe", client_tel: rec.tel || null, client_mail: rec.mail || null,
     consent_photo: true, consent_pub: !!rec.pub, format: rec.fmt, template: rec.tpl,
     image_path: base + ".jpg", thumb_path: base + "-mini.jpg",
     created_at: new Date(rec.date).toISOString(), expires_at: new Date(rec.date + YEAR).toISOString(),
@@ -1254,8 +1280,8 @@ const isPhoto = (rec) => (rec.tpl || "").startsWith("photo-");
 const linkFor = (rec) => `${APP_URL}v.html?c=${rec.key.slice(0, 6)}&s=${rec.salon || S.salon}${isPhoto(rec) ? "&k=photo" : ""}#${rec.owner}/${rec.key}`;
 function defaultMsg(rec, withLink) {
   return withLink
-    ? `Salut ${rec.prenom} ! ${T.thanks} ${T.chez}. Voici ${isPhoto(rec) ? "la photo de ta coupe" : "ton avant/après (le visuel et tes photos brutes)"} : ${linkFor(rec)}\nÀ très vite !\n${T.sign}`
-    : `Salut ${rec.prenom} ! ${T.thanks} ${T.chez}. Voici ${isPhoto(rec) ? "la photo de ta coupe" : "ton avant/après"}. À très vite !\n${T.sign}`;
+    ? `Salut${rec.prenom ? " " + rec.prenom : ""} ! ${T.thanks} ${T.chez}. Voici ${isPhoto(rec) ? "la photo de ta coupe" : "ton avant/après (le visuel et tes photos brutes)"} : ${linkFor(rec)}\nÀ très vite !\n${T.sign}`
+    : `Salut${rec.prenom ? " " + rec.prenom : ""} ! ${T.thanks} ${T.chez}. Voici ${isPhoto(rec) ? "la photo de ta coupe" : "ton avant/après"}. À très vite !\n${T.sign}`;
 }
 function refreshLinks() {
   const msg = $("msgText").value, c = current;
@@ -1302,7 +1328,7 @@ $("toSend").onclick = async () => {
     try { saved = await upload(current); } catch { saved = false; }
   } finally { btn.disabled = false; btn.textContent = "Envoyer"; }
   const c = current;
-  $("sendTitle").textContent = `Pour ${c.prenom}`;
+  $("sendTitle").textContent = c.prenom ? `Pour ${c.prenom}` : "Ta photo est prête";
   $("finalImg").src = blobUrl(c.id + "-png", c.png);
   $("storyBtn").closest(".opt").hidden = !stories;
   if (stories) for (const [id, bl] of [["storyA", stories.a], ["storyB", stories.b]]) { const old = $(id).src; if (old.startsWith("blob:")) URL.revokeObjectURL(old); $(id).src = URL.createObjectURL(bl); }
@@ -1365,7 +1391,7 @@ $("storyBtn").onclick = async () => {
 };
 $("pngBtn").onclick = () => shareBlob(current.png, current.prenom, current.date, "", $("pngMsg"));
 $("sendBack").onclick = () => show("compose");
-$("finishBtn").onclick = () => { toast(`Transformation de ${current.prenom} enregistrée.`); setView("coiffeur"); };
+$("finishBtn").onclick = () => { toast(current.prenom ? `Photo de ${current.prenom} enregistrée.` : "Photo enregistrée."); setView("coiffeur"); };
 
 /* ---------- lists: home (mine) & manager (all) ---------- */
 const fmtDate = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
@@ -1376,7 +1402,7 @@ function fromRow(r) {
     img: publicUrl(r.image_path), thumb: publicUrl(r.thumb_path), paths: [r.image_path, r.thumb_path, r.image_path.replace(/\.jpg$/, "-avant.jpg"), r.image_path.replace(/\.jpg$/, "-apres.jpg")] };
 }
 function fromLocal(rec) {
-  return { kind: "local", id: rec.id, rec, prenom: rec.prenom, tel: rec.tel, mail: rec.mail, pub: rec.pub, coiffeur: rec.coiffeur, coiffeurId: rec.owner, salon: rec.salon || "brute",
+  return { kind: "local", id: rec.id, rec, prenom: rec.prenom || "Photo de coupe", tel: rec.tel, mail: rec.mail, pub: rec.pub, coiffeur: rec.coiffeur, coiffeurId: rec.owner, salon: rec.salon || "brute",
     date: rec.date, exp: rec.date + YEAR, tpl: rec.tpl, img: blobUrl(rec.id + "-png", rec.png), thumb: blobUrl(rec.id + "-th", rec.thumb) };
 }
 async function fetchItems(all) {
