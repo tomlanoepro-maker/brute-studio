@@ -988,7 +988,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612081721";
+const APP_VERSION = "202612081729";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -1169,7 +1169,7 @@ function renderWork() {
   for (const id of list) {
     const c = document.createElement("button"); c.className = "chip"; c.type = "button"; c.textContent = THEMES[id].name;
     c.setAttribute("aria-pressed", id === S.salon);
-    c.onclick = () => { if (id === S.salon) return; themeSwitch(() => { applyTheme(id); renderWork(); }); renderHome(); };
+    c.onclick = () => { if (id === S.salon) return; themeSwitch(() => { applyTheme(id); renderWork(); renderHome(); }); };
     box.appendChild(c);
   }
   if (canAdd) {
@@ -1633,7 +1633,10 @@ async function renderHome() {
   $("meName").textContent = S.me || "?";
   $("today").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   let mine = [];
+  const salonNow = S.salon;
   try { mine = await fetchItems(false); } catch { toast("Impossible de charger l'historique (connexion)."); }
+  if (salonNow !== S.salon) return; // the salon changed while loading: a newer render is on its way
+  mine = mine.filter(h => (h.salon || "brute") === S.salon); // only the salon you work in today
   const week = Date.now() - 7 * 864e5;
   countUp($("weekCount"), mine.filter(h => h.date >= week).length);
   $("hPub").textContent = mine.filter(h => h.pub).length; $("hPriv").textContent = mine.filter(h => !h.pub).length;
