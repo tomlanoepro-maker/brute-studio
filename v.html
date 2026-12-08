@@ -45,7 +45,7 @@ p{margin:0;color:var(--soft);font-size:14px;max-width:34ch}
 <div class="horizon" aria-hidden="true"></div>
 <main>
   <img class="logo" id="logo" src="img/logo-noir.webp" alt="Logo du salon">
-  <h1>Ton avant/après</h1>
+  <h1 id="ttl">Ton avant/après</h1>
   <p id="msg">Chargement…</p>
   <div class="cards" id="cards"></div>
   <button class="btn ghost" id="saveAll" hidden>Tout enregistrer</button>
@@ -77,6 +77,8 @@ p{margin:0;color:var(--soft);font-size:14px;max-width:34ch}
   };
   const SALON = THEMES[new URLSearchParams(location.search).get("s")] ? new URLSearchParams(location.search).get("s") : "brute";
   const T = THEMES[SALON];
+  const PHOTO = new URLSearchParams(location.search).get("k") === "photo";
+  if (PHOTO) document.getElementById("ttl").textContent = "Ta coupe";
   // Google review & Planity buttons, if the salon has set them (managers enter them in the app)
   fetch(`${SUPA_URL}/rest/v1/rpc/salon_links`, { method: "POST", headers: { apikey: "sb_publishable_cpbEX1oCiP6dRcNo_8yTxA_lfn3yPvI", "Content-Type": "application/json" }, body: JSON.stringify({ s: SALON }) })
     .then(r => r.ok ? r.json() : []).then(rows => {
@@ -91,8 +93,8 @@ p{margin:0;color:var(--soft);font-size:14px;max-width:34ch}
   if (!/^[0-9a-f-]{36}\/[0-9a-f]{24}$/.test(path)) { msg.textContent = "Ce lien n'est pas valide."; return; }
   const base = `${SUPA_URL}/storage/v1/object/public/visuels/${path}`;
   const items = [
-    { url: base + ".jpg", name: `${T.file}-avant-apres.jpg`, title: `Le visuel ${T.name}`, sub: "Ton avant/après, prêt à partager" },
-    { url: base + "-apres.jpg", name: `${T.file}-photo-apres.jpg`, title: "Photo après", sub: "Ta nouvelle coupe, sans cadre" },
+    { url: base + ".jpg", name: `${T.file}-${PHOTO ? "coupe" : "avant-apres"}.jpg`, title: `Le visuel ${T.name}`, sub: PHOTO ? "Ta coupe, prête à partager" : "Ton avant/après, prêt à partager" },
+    { url: base + "-apres.jpg", name: `${T.file}-photo-${PHOTO ? "coupe" : "apres"}.jpg`, title: PHOTO ? "La photo" : "Photo après", sub: "Ta nouvelle coupe, sans cadre" },
     { url: base + "-avant.jpg", name: `${T.file}-photo-avant.jpg`, title: "Photo avant", sub: "La photo d'avant, sans cadre" },
   ];
   async function share(list) {

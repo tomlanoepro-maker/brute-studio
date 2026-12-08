@@ -90,6 +90,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .orb{width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;background:var(--cta);color:var(--creme);display:grid;place-items:center;box-shadow:0 14px 34px var(--cta-shadow),0 0 0 8px rgba(255,246,236,.28),0 1px 0 rgba(255,255,255,.4) inset}
 .orb svg{width:34px;height:34px}
 .orbwrap span{font-weight:500;color:var(--black)}
+.modepick{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:4px}
+.modepick button{border:0;border-radius:20px;background:rgba(255,252,248,.92);box-shadow:0 0 0 1px var(--line) inset,0 8px 20px rgba(0,0,0,.05);padding:16px 12px;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;font:inherit;color:var(--black);min-width:0}
+.modepick b{font-weight:700;font-size:15px}
+.modepick small{font-size:12px;color:var(--soft)}
+.modepick button:active{box-shadow:0 0 0 2px var(--papaye) inset}
 .listcard{padding:6px 16px}
 .list{display:flex;flex-direction:column}
 .item{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -301,7 +306,7 @@ a.btn{text-decoration:none}
       <p class="place" id="homePlace">Studio BRUTE</p>
       <p class="muted" id="today"></p>
     </div>
-    <div class="big"><b id="weekCount">0</b><span class="muted">transformations cette semaine</span></div>
+    <div class="big"><b id="weekCount">0</b><span class="muted">photos cette semaine</span></div>
     <div class="glass stats">
       <div><b id="hPub">0</b><small>publiables</small></div>
       <div><b id="hPriv">0</b><small>privées</small></div>
@@ -317,13 +322,17 @@ a.btn{text-decoration:none}
       </form>
     </div>
     <div class="orbwrap">
-      <button class="orb" id="startBtn" aria-label="Nouvelle transformation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-      <span>Nouvelle transformation</span>
+      <button class="orb" id="startBtn" aria-label="Nouvelle photo" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <span>Nouvelle photo</span>
+      <div class="modepick" id="modePick" hidden>
+        <button type="button" data-mode="tx"><b>Avant / Après</b><small>Pour une transformation</small></button>
+        <button type="button" data-mode="photo"><b>Photo de coupe</b><small>Une seule photo de ta coupe</small></button>
+      </div>
     </div>
     <div class="glass listcard">
-      <div class="eyebrow" style="padding-top:12px">Tes dernières transformations</div>
+      <div class="eyebrow" style="padding-top:12px">Tes dernières photos</div>
       <div class="list" id="homeList"></div>
-      <p class="muted empty-list" id="homeEmpty">Aucune transformation pour l'instant. Appuie sur + pour commencer.</p>
+      <p class="muted empty-list" id="homeEmpty">Aucune photo pour l'instant. Appuie sur + pour commencer.</p>
     </div>
     <button class="glass statlink" id="openStats" type="button"><span><b>Les stats du salon</b><small>Classement de l'équipe</small></span><span aria-hidden="true">→</span></button>
   </section>
@@ -731,13 +740,39 @@ function composeEmblem(ctx, W, H, fmt, A, B) {
   tag(ctx, "AVANT", R[0][0] + 18, R[0][1] + R[0][3] - ts * 1.22 - 18, T.tagBefore[0], T.tagBefore[1], ts);
   tag(ctx, "APRÈS", R[1][0] + 18, R[1][1] + R[1][3] - ts * 1.22 - 18, T.tagAfter[0], T.tagAfter[1], ts);
 }
+// One photo of a haircut (no before/after), same two looks as the before/after visuals.
+function composeSingle(ctx, W, H, fmt, tpl, P) {
+  const tall = fmt === "9x16";
+  if (tpl === "minimal") {
+    ctx.fillStyle = T.minimalBg; ctx.fillRect(0, 0, W, H);
+    const m = tall ? 96 : 80, foot = tall ? 230 : 160;
+    cover(ctx, P, m, m, W - 2 * m, H - m - foot, .40);
+    const mw = tall ? 260 : 210, mh = tall ? 66 : 54;
+    const lh = Math.min(mh, mw * (IMG.logoNoir ? IMG.logoNoir.height / IMG.logoNoir.width : .27));
+    logoFit(ctx, IMG.logoNoir, W / 2, H - foot / 2 - lh / 2, mw, mh);
+    return;
+  }
+  const emb = T.style === "emblem";
+  if (emb) {
+    ctx.fillStyle = T.ground || C.papaye; ctx.fillRect(0, 0, W, H);
+    const e = IMG.emblem;
+    if (e) { const ew = W * 1.15, eh = ew * e.height / e.width; ctx.save(); ctx.globalAlpha = .3; ctx.drawImage(e, (W - ew) / 2 + ew * .04, (H - eh) / 2, ew, eh); ctx.restore(); }
+  } else bgCover(ctx, IMG.solaire, W, H);
+  const side = tall ? 64 : 54, ly = tall ? 90 : 48;
+  const lh = logoFit(ctx, IMG.logoCreme, W / 2, ly, tall ? 600 : 440, tall ? 150 : 100);
+  const top = ly + lh + (tall ? 60 : 34), rc = [side, top, W - 2 * side, H - top - side];
+  if (emb) { ctx.fillStyle = C.creme; ctx.fillRect(rc[0] - 6, rc[1] - 6, rc[2] + 12, rc[3] + 12); }
+  cover(ctx, P, ...rc, .40);
+}
 function compose(cv, fmt, tpl, A, B, opts = {}) {
   const [W, H] = FORMATS[fmt], k = opts.scale || 1;
   cv.width = Math.round(W * k); cv.height = Math.round(H * k);
   const ctx = cv.getContext("2d"); ctx.setTransform(k, 0, 0, k, 0, 0);
   const tall = fmt === "9x16", sq = fmt === "1x1";
   ctx.fillStyle = C.black; ctx.fillRect(0, 0, W, H);
-  if (tpl === "minimal") {
+  if (!A) {
+    composeSingle(ctx, W, H, fmt, tpl.replace(/^photo-/, ""), B);
+  } else if (tpl === "minimal") {
     // Ultra minimal: plain light ground, two clean photos, tiny lowercase labels, small dark logo.
     ctx.fillStyle = T.minimalBg; ctx.fillRect(0, 0, W, H);
     const mm = tall ? 96 : 80, lab = tall ? 30 : 26, foot = tall ? 210 : 150, gap = tall ? 86 : 28;
@@ -800,7 +835,7 @@ const sb = window.supabase && window.supabase.createClient
   : null;
 const APP_URL = new URL("./", location.href).href;
 /* auto-update: GitHub Pages caches pages for 10 min; reload as soon as a newer version is published */
-const APP_VERSION = "202612021208";
+const APP_VERSION = "202612081101";
 async function checkUpdate() {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -819,11 +854,16 @@ const publicUrl = (path) => `${SUPA_URL}/storage/v1/object/public/visuels/${path
 const screens = ["auth", "home", "client", "shoot", "compose", "send", "manager", "stats"];
 function show(name) {
   if (name !== "shoot") stopCam();
+  const sec = $("s-" + name), st = sec && sec.querySelector(".steps[data-step]");
+  if (st) { const n = flowStep(+st.dataset.step); steps(st, n); const eb = st.parentElement.querySelector(".eyebrow"); if (eb) eb.textContent = `Étape ${n} sur ${FLOW_TOTAL()}`; }
   for (const s of screens) $("s-" + s).hidden = s !== name;
   document.querySelector(".top").hidden = name === "auth";
   window.scrollTo(0, 0);
 }
-function steps(el, n) { el.innerHTML = ""; for (let i = 1; i <= 5; i++) { const s = document.createElement("span"); if (i <= n) s.className = "on"; el.appendChild(s); } }
+const FLOW_TOTAL = () => S.mode === "photo" ? 4 : 5;
+const PHOTO_STEP = { 1: 1, 2: 2, 3: 2, 4: 3, 5: 4 };
+const flowStep = (n) => S.mode === "photo" ? PHOTO_STEP[n] : n;
+function steps(el, n) { el.innerHTML = ""; for (let i = 1; i <= FLOW_TOTAL(); i++) { const s = document.createElement("span"); if (i <= n) s.className = "on"; el.appendChild(s); } }
 document.querySelectorAll(".steps[data-step]").forEach(el => steps(el, +el.dataset.step));
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
 
@@ -1002,16 +1042,23 @@ $("meBtn").onclick = async () => {
 
 /* ---------- step 1: client ---------- */
 $("startBtn").onclick = () => {
+  const mp = $("modePick"); mp.hidden = !mp.hidden; $("startBtn").setAttribute("aria-expanded", !mp.hidden);
+  if (!mp.hidden) requestAnimationFrame(() => mp.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+};
+document.querySelectorAll("#modePick button").forEach(b => b.onclick = () => { $("modePick").hidden = true; startFlow(b.dataset.mode); });
+function startFlow(mode) {
+  S.mode = mode;
   S.client = {}; S.avant = S.apres = null; S.recId = "tx-" + Date.now().toString(36) + rnd(3);
   for (const id of ["cPrenom", "cTel", "cMail"]) $(id).value = "";
   $("okPhoto").checked = false; $("okPub").checked = false; validClient();
+  $("toAvant").textContent = S.mode === "photo" ? "Prendre la photo" : "Photo avant";
   show("client");
-};
+}
 function validClient() { $("toAvant").disabled = !($("okPhoto").checked && $("cPrenom").value.trim()); }
 $("okPhoto").onchange = validClient; $("cPrenom").oninput = validClient;
 $("toAvant").onclick = () => {
   S.client = { prenom: $("cPrenom").value.trim(), tel: $("cTel").value.trim(), mail: $("cMail").value.trim(), pub: $("okPub").checked };
-  openShoot("avant");
+  openShoot(S.mode === "photo" ? "apres" : "avant");
 };
 
 /* ---------- steps 2-3: shoot & align ---------- */
@@ -1020,11 +1067,12 @@ function cur() { return S[S.which]; }
 function openShoot(which) {
   S.which = which;
   const av = which === "avant";
-  steps($("shootSteps"), av ? 2 : 3);
-  $("shootEyebrow").textContent = av ? "Étape 2 sur 5" : "Étape 3 sur 5";
-  $("shootTitle").textContent = av ? "Photo avant" : "Photo après";
-  $("ghostBtn").hidden = av;
-  ghostCv.hidden = av || !S.ghost;
+  const ph = S.mode === "photo";
+  steps($("shootSteps"), flowStep(av ? 2 : 3));
+  $("shootEyebrow").textContent = `Étape ${flowStep(av ? 2 : 3)} sur ${FLOW_TOTAL()}`;
+  $("shootTitle").textContent = ph ? "Ta coupe" : av ? "Photo avant" : "Photo après";
+  $("ghostBtn").hidden = av || ph;
+  ghostCv.hidden = av || ph || !S.ghost;
   if (!av && S.avant) { const g = ghostCv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); drawPhoto(g, S.avant, .5); }
   show("shoot");
   if (cur()) drawFrame(); else startCam();
@@ -1092,7 +1140,7 @@ function drawFrame() {
   $("frameEmpty").hidden = !!p || camOk;
   $("camCtl").hidden = !!p; $("editCtl").hidden = !p;
   $("shootHint").textContent = !p
-    ? (av ? "Place le client : les yeux sur la ligne orange, le visage dans l'ovale. Puis appuie sur le bouton." : "La photo avant est en transparence : superpose les yeux, puis appuie sur le bouton.")
+    ? (S.mode === "photo" ? "Cadre la coupe comme tu veux (face, profil, nuque), puis appuie sur le bouton. Les repères sont là pour t'aider." : av ? "Place le client : les yeux sur la ligne orange, le visage dans l'ovale. Puis appuie sur le bouton." : "La photo avant est en transparence : superpose les yeux, puis appuie sur le bouton.")
     : "Ajuste si besoin : glisse pour déplacer, pince ou utilise le curseur pour zoomer.";
   $("shootNext").disabled = !p; $("zoom").disabled = !p;
   $("nextInline").textContent = av ? "Photo suivante : l'après" : "Voir le visuel";
@@ -1129,8 +1177,8 @@ frame.addEventListener("pointermove", (e) => {
 });
 const up = (e) => { pts.delete(e.pointerId); last = null; };
 frame.addEventListener("pointerup", up); frame.addEventListener("pointercancel", up);
-$("shootBack").onclick = () => S.which === "avant" ? show("client") : openShoot("avant");
-$("shootNext").onclick = () => S.which === "avant" ? openShoot("apres") : openCompose();
+$("shootBack").onclick = () => (S.which === "avant" || S.mode === "photo") ? show("client") : openShoot("avant");
+$("shootNext").onclick = () => (S.which === "avant" && S.mode !== "photo") ? openShoot("apres") : openCompose();
 
 /* ---------- step 4: compose ---------- */
 const tplCanvases = {};
@@ -1146,7 +1194,7 @@ function buildTplPicker() {
 }
 buildTplPicker();
 function refreshCompose() {
-  const A = gradedFrame(S.avant), B = gradedFrame(S.apres);
+  const A = S.mode === "photo" ? null : gradedFrame(S.avant), B = gradedFrame(S.apres);
   compose($("outCv"), S.fmt, S.tpl, A, B, { grain: S.grain, scale: .5 });
   document.querySelectorAll(".tpl").forEach(b => b.setAttribute("aria-pressed", b.dataset.tpl === S.tpl));
   document.querySelectorAll("#fmtChips .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.fmt === S.fmt));
@@ -1202,11 +1250,12 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) sync
 /* ---------- step 5: send ---------- */
 let current = null;
 const digits = (t) => (t || "").replace(/[^\d+]/g, "");
-const linkFor = (rec) => `${APP_URL}v.html?c=${rec.key.slice(0, 6)}&s=${rec.salon || S.salon}#${rec.owner}/${rec.key}`;
+const isPhoto = (rec) => (rec.tpl || "").startsWith("photo-");
+const linkFor = (rec) => `${APP_URL}v.html?c=${rec.key.slice(0, 6)}&s=${rec.salon || S.salon}${isPhoto(rec) ? "&k=photo" : ""}#${rec.owner}/${rec.key}`;
 function defaultMsg(rec, withLink) {
   return withLink
-    ? `Salut ${rec.prenom} ! ${T.thanks} ${T.chez}. Voici ton avant/après (le visuel et tes photos brutes) : ${linkFor(rec)}\nÀ très vite !\n${T.sign}`
-    : `Salut ${rec.prenom} ! ${T.thanks} ${T.chez}. Voici ton avant/après. À très vite !\n${T.sign}`;
+    ? `Salut ${rec.prenom} ! ${T.thanks} ${T.chez}. Voici ${isPhoto(rec) ? "la photo de ta coupe" : "ton avant/après (le visuel et tes photos brutes)"} : ${linkFor(rec)}\nÀ très vite !\n${T.sign}`
+    : `Salut ${rec.prenom} ! ${T.thanks} ${T.chez}. Voici ${isPhoto(rec) ? "la photo de ta coupe" : "ton avant/après"}. À très vite !\n${T.sign}`;
 }
 function refreshLinks() {
   const msg = $("msgText").value, c = current;
@@ -1227,7 +1276,8 @@ $("toSend").onclick = async () => {
   const btn = $("toSend"); btn.disabled = true; btn.textContent = "Préparation…";
   let saved = false;
   try {
-    const A = gradedFrame(S.avant), B = gradedFrame(S.apres);
+    const ph = S.mode === "photo";
+    const A = ph ? null : gradedFrame(S.avant), B = gradedFrame(S.apres);
     const cv = document.createElement("canvas");
     compose(cv, S.fmt, S.tpl, A, B, { grain: S.grain });
     const png = await toBlob(cv, "image/png");
@@ -1239,13 +1289,13 @@ $("toSend").onclick = async () => {
       rc.width = Math.round(ph.w * k); rc.height = Math.round(ph.h * k); const rx = rc.getContext("2d"); rx.drawImage(ph.src, 0, 0, rc.width, rc.height);
       if (S.grain) grainPass(rx, rc.width, rc.height, 22, 17); // raw photo, BRUTE grain only
       return toBlob(rc, "image/jpeg", .9); };
-    const rawA = await rawBlob(S.avant), rawB = await rawBlob(S.apres);
+    const rawA = ph ? null : await rawBlob(S.avant), rawB = await rawBlob(S.apres);
     const sc = document.createElement("canvas");
-    stories = { a: await toBlob(composeStory(sc, S.tpl, A, false, { grain: S.grain }), "image/jpeg", .92) };
-    stories.b = await toBlob(composeStory(sc, S.tpl, B, true, { grain: S.grain }), "image/jpeg", .92);
+    stories = ph ? null : { a: await toBlob(composeStory(sc, S.tpl, A, false, { grain: S.grain }), "image/jpeg", .92) };
+    if (!ph) stories.b = await toBlob(composeStory(sc, S.tpl, B, true, { grain: S.grain }), "image/jpeg", .92);
     const prev = current && current.id === S.recId ? current : null;
     current = { v: 2, id: S.recId, uuid: prev ? prev.uuid : uuid(), key: prev ? prev.key : rnd(12), owner: S.uid,
-      ...S.client, salon: S.salon, coiffeur: S.me, date: prev ? prev.date : Date.now(), fmt: S.fmt, tpl: S.tpl, png, jpg, thumb, rawA, rawB };
+      ...S.client, salon: S.salon, coiffeur: S.me, date: prev ? prev.date : Date.now(), fmt: S.fmt, tpl: ph ? "photo-" + S.tpl : S.tpl, png, jpg, thumb, rawA, rawB };
     urls.delete(current.id);
     await DB.put(current);
     btn.textContent = "Sauvegarde…";
@@ -1254,7 +1304,8 @@ $("toSend").onclick = async () => {
   const c = current;
   $("sendTitle").textContent = `Pour ${c.prenom}`;
   $("finalImg").src = blobUrl(c.id + "-png", c.png);
-  for (const [id, bl] of [["storyA", stories.a], ["storyB", stories.b]]) { const old = $(id).src; if (old.startsWith("blob:")) URL.revokeObjectURL(old); $(id).src = URL.createObjectURL(bl); }
+  $("storyBtn").closest(".opt").hidden = !stories;
+  if (stories) for (const [id, bl] of [["storyA", stories.a], ["storyB", stories.b]]) { const old = $(id).src; if (old.startsWith("blob:")) URL.revokeObjectURL(old); $(id).src = URL.createObjectURL(bl); }
   $("msgText").value = defaultMsg(c, saved);
   $("smsTo").textContent = c.tel || "pas de numéro";
   $("copyTel").hidden = !c.tel;
@@ -1360,7 +1411,7 @@ async function renderHome() {
     const row = document.createElement("div"); row.className = "item"; row.tabIndex = 0; row.setAttribute("role", "button");
     const img = document.createElement("img"); img.src = h.thumb; img.alt = ""; img.loading = "lazy";
     const info = document.createElement("div"); const b = document.createElement("b"); b.textContent = h.prenom;
-    const sm = document.createElement("small"); sm.textContent = `${(S.mySalons || []).length > 1 || S.isAdmin ? (THEMES[h.salon] || THEMES.brute).name + " · " : ""}${fmtDate(h.date)} · ${h.tel || h.mail || "sans contact"}`;
+    const sm = document.createElement("small"); sm.textContent = `${(h.tpl || "").startsWith("photo-") ? "Photo · " : ""}${(S.mySalons || []).length > 1 || S.isAdmin ? (THEMES[h.salon] || THEMES.brute).name + " · " : ""}${fmtDate(h.date)} · ${h.tel || h.mail || "sans contact"}`;
     info.append(b, sm);
     row.append(img, info, pillFor(h)); row.onclick = () => openSheet(h);
     row.onkeydown = (e) => { if (e.key === "Enter") openSheet(h); };
@@ -1406,7 +1457,7 @@ async function renderManager(refetch = true) {
     const img = document.createElement("img"); img.src = h.thumb; img.alt = `Avant/après de ${h.prenom}`; img.loading = "lazy";
     const meta = document.createElement("div"); meta.className = "meta";
     const b = document.createElement("b"); b.textContent = h.prenom; meta.append(b, pillFor(h));
-    const sm = document.createElement("small"); sm.textContent = `${S.isAdmin && !salonFilter ? (THEMES[h.salon] || THEMES.brute).name + " · " : ""}${h.coiffeur} · ${fmtDate(h.date)}${h.tel ? " · " + h.tel : ""}`;
+    const sm = document.createElement("small"); sm.textContent = `${(h.tpl || "").startsWith("photo-") ? "Photo · " : ""}${S.isAdmin && !salonFilter ? (THEMES[h.salon] || THEMES.brute).name + " · " : ""}${h.coiffeur} · ${fmtDate(h.date)}${h.tel ? " · " + h.tel : ""}`;
     const ex = document.createElement("small"); ex.textContent = `Supprimé le ${fmtExp(h.exp)}`;
     card.append(img, meta, sm, ex); card.onclick = () => openSheet(h);
     g.appendChild(card);
@@ -1516,7 +1567,7 @@ function renderMgrStats(items) {
   }
   const share = (f, a, b, la, lb) => { const x = thisM.filter(f).length, n = thisM.length || 1; return `${la} ${Math.round(x / n * 100)} % · ${lb} ${100 - Math.round(x / n * 100)} %`; };
   const mix = el("p", "muted statmix");
-  mix.textContent = thisM.length ? `Formats : ${share(h => h.fmt === "9x16", 0, 0, "Story", "Post")}  ·  Modèles : ${share(h => h.tpl === "minimal", 0, 0, "Minimal", "Couleur")}` : "";
+  mix.textContent = thisM.length ? `Formats : ${share(h => h.fmt === "9x16", 0, 0, "Story", "Post")}  ·  Modèles : ${share(h => (h.tpl || "").endsWith("minimal"), 0, 0, "Minimal", "Couleur")}` : "";
   box.appendChild(mix);
 }
 
